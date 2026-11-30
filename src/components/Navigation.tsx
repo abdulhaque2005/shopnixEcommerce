@@ -5,7 +5,7 @@ import { usePathname } from "next/navigation";
 import Icon from "@/components/Icon";
 import { useLocaleSettings } from "@/components/LocaleProvider";
 import StoreHydration from "@/components/StoreHydration";
-import { LOCALES, isLocale, translate } from "@/lib/i18n";
+import { translate } from "@/lib/i18n";
 import { useCartStore } from "@/lib/stores/cart.store";
 
 const navLinks = [
@@ -17,7 +17,7 @@ const navLinks = [
 
 export default function Navigation() {
   const pathname = usePathname();
-  const { locale, setLocale } = useLocaleSettings();
+  const { locale } = useLocaleSettings();
   const t = (text: string) => translate(locale, text);
   const count = useCartStore((state) =>
     state.hasHydrated
@@ -63,20 +63,6 @@ export default function Navigation() {
               </Link>
             );
           })}
-          <label className="sr-only" htmlFor="language-select">{t("Language")}</label>
-          <select
-            id="language-select"
-            aria-label={t("Language")}
-            value={locale}
-            onChange={(event) => {
-              if (isLocale(event.target.value)) setLocale(event.target.value);
-            }}
-            className="h-8 w-[72px] shrink-0 rounded-full border border-[#e4a3b3]/80 bg-[#fffaf8] px-1.5 text-[10px] font-medium text-[#355070] outline-none focus:border-[#b56576] sm:h-9 sm:w-auto sm:max-w-[112px] sm:px-2.5 sm:text-xs"
-          >
-            {Object.entries(LOCALES).map(([code, details]) => (
-              <option key={code} value={code}>{details.name}</option>
-            ))}
-          </select>
           <Link
             href="/wishlist"
             aria-label={t("Wishlist")}

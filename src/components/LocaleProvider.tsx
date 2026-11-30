@@ -1,12 +1,10 @@
 "use client";
 
-import { createContext, useCallback, useContext, useState, type ReactNode } from "react";
-import { useRouter } from "next/navigation";
+import { createContext, useContext, type ReactNode } from "react";
 import type { Locale } from "@/lib/i18n";
 
 type LocaleContextValue = {
   locale: Locale;
-  setLocale: (locale: Locale) => void;
   usdToInrRate: number | null;
 };
 
@@ -21,22 +19,8 @@ export default function LocaleProvider({
   usdToInrRate: number | null;
   children: ReactNode;
 }) {
-  const router = useRouter();
-  const [locale, setLocaleState] = useState(initialLocale);
-
-  const setLocale = useCallback(
-    (nextLocale: Locale) => {
-      if (nextLocale === locale) return;
-
-      setLocaleState(nextLocale);
-      document.cookie = `shopnix-locale=${nextLocale}; path=/; max-age=31536000; samesite=lax`;
-      router.refresh();
-    },
-    [locale, router],
-  );
-
   return (
-    <LocaleContext.Provider value={{ locale, setLocale, usdToInrRate }}>
+    <LocaleContext.Provider value={{ locale: initialLocale, usdToInrRate }}>
       {children}
     </LocaleContext.Provider>
   );
