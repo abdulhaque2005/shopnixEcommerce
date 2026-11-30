@@ -1,69 +1,216 @@
 import Image from "next/image";
+import Link from "next/link";
+import Icon from "@/components/Icon";
+import ProductCard from "@/components/ProductCard";
+import {
+  getProductCategories,
+  getProducts,
+  type CatalogProduct,
+} from "@/lib/catalog";
+import { translate } from "@/lib/i18n";
+import { getRequestLocale } from "@/lib/server-locale";
 
-export default function Home() {
+export default async function Home() {
+  const locale = await getRequestLocale();
+  const t = (text: string) => translate(locale, text);
+  let products: CatalogProduct[] = [];
+  let categories: Awaited<ReturnType<typeof getProductCategories>> = [];
+  let loadError = false;
+
+  try {
+    const [result, productCategories] = await Promise.all([
+      getProducts({ pageSize: 0, sort: "rating" }),
+      getProductCategories(),
+    ]);
+    products = result.products;
+    categories = productCategories;
+  } catch (error) {
+    console.error("Could not load the storefront catalog:", error);
+    loadError = true;
+  }
+
+  const seenCategories = new Set<string>();
+  const featuredProducts = products
+    .filter(
+      (product) =>
+        typeof product.brand !== "string" || !product.brand.toLowerCase().includes("amazon"),
+    )
+    .filter((product) => {
+      if (seenCategories.has(product.category)) return false;
+      seenCategories.add(product.category);
+      return true;
+    })
+    .slice(0, 5);
+  const heroProduct = featuredProducts[0];
+  const popularProducts = featuredProducts.slice(1);
+  const featuredCategories = categories.slice(0, 4).map((category) => ({
+    category,
+    product: products.find((product) => product.category === category.slug),
+    productCount: products.filter((product) => product.category === category.slug).length,
+  }));
+
   return (
-    <div className="flex flex-col flex-1 items-center justify-center bg-zinc-50 font-sans dark:bg-black">
-      <main className="flex flex-1 w-full max-w-3xl flex-col items-center justify-between py-32 px-16 bg-white dark:bg-black sm:items-start">
-        <Image
-          className="dark:invert h-5 w-[100px]"
-          src="/next.svg"
-          alt="Next.js logo"
-          width={100}
-          height={20}
-          priority
-        />
-        <div className="flex flex-col items-center gap-6 text-center sm:items-start sm:text-left">
-          <h1 className="max-w-xs text-3xl font-semibold leading-10 tracking-tight text-black dark:text-zinc-50">
-            To get started, edit the{" "}
-            <code className="rounded bg-black/[.06] px-1.5 py-0.5 font-mono text-[0.9em] dark:bg-white/[.08]">
-              page.tsx
-            </code>{" "}
-            file.
-          </h1>
-          <p className="max-w-md text-lg leading-8 text-zinc-600 dark:text-zinc-400">
-            Looking for a starting point or more instructions? Head over to{" "}
-            <a
-              href="https://vercel.com/templates?framework=next.js&utm_source=create-next-app&utm_medium=appdir-template-tw&utm_campaign=create-next-app"
-              className="font-medium text-zinc-950 dark:text-zinc-50"
-            >
-              Templates
-            </a>{" "}
-            or the{" "}
-            <a
-              href="https://nextjs.org/learn?utm_source=create-next-app&utm_medium=appdir-template-tw&utm_campaign=create-next-app"
-              className="font-medium text-zinc-950 dark:text-zinc-50"
-            >
-              Learning
-            </a>{" "}
-            center.
-          </p>
+    <main className="flex-1 bg-[#f6e7e2] text-[#355070]">
+      <section className="px-4 pb-8 pt-6 sm:px-6 sm:pb-12 sm:pt-10">
+        <div className="mx-auto grid max-w-7xl items-center gap-8 overflow-hidden rounded-[2rem] bg-[#fffaf8] px-6 py-8 shadow-sm shadow-[#355070]/5 sm:px-10 sm:py-12 md:grid-cols-[1.05fr_0.95fr] lg:px-16 lg:py-16">
+          <div className="max-w-xl">
+            <p className="mb-6 inline-flex items-center gap-2 rounded-full bg-[#f6e7e2] px-4 py-2 text-[11px] font-semibold uppercase tracking-[0.18em] text-[#8f4b5b]">
+              <span className="h-1.5 w-1.5 rounded-full bg-[#b56576]" />
+              {t("Shop the whole marketplace")}
+            </p>
+            <h1 className="text-5xl font-semibold leading-[1.04] tracking-tight text-[#355070] sm:text-6xl lg:text-7xl">
+              {t("Everything you need,")}
+              <br />
+              <span className="font-serif font-normal italic text-[#b56576]">{t("all in one place.")}</span>
+            </h1>
+            <p className="mt-6 max-w-md text-base leading-7 text-[#68778a] sm:text-lg">
+              {t("Discover fashion, home, beauty, tech, and everyday essentials—all in one easy-to-shop place.")}
+            </p>
+            <div className="mt-8 flex flex-wrap gap-3">
+              <Link
+                href="/products"
+                className="inline-flex items-center gap-2 rounded-full bg-[#b56576] px-6 py-3.5 text-sm font-semibold text-white transition hover:-translate-y-0.5 hover:bg-[#8f4b5b]"
+              >
+                {t("Shop all products")} <Icon name="arrow-right" size={17} />
+              </Link>
+              <Link
+                href="/categories"
+                className="rounded-full border border-[#e4a3b3] bg-[#fffaf8] px-6 py-3.5 text-sm font-semibold text-[#355070] transition hover:bg-[#f1faee]"
+              >
+                {t("Browse categories")}
+              </Link>
+            </div>
+            <div className="mt-8 flex flex-wrap gap-x-6 gap-y-2 text-xs font-medium text-[#68778a]">
+              <span className="inline-flex items-center gap-2">
+                <Icon name="check" size={15} className="text-[#b56576]" />
+                {t("Products for every day")}
+              </span>
+              <span className="inline-flex items-center gap-2">
+                <Icon name="check" size={15} className="text-[#b56576]" />
+                {t("Browse every department")}
+              </span>
+            </div>
+          </div>
+
+          <div className="relative mx-auto w-full max-w-[500px]">
+            {heroProduct ? (
+              <div className="relative aspect-[4/4.2] overflow-hidden rounded-[1.6rem] bg-[#f1faee]">
+                <Image
+                  src={heroProduct.thumbnail}
+                  alt={heroProduct.title}
+                  fill
+                  loading="eager"
+                  sizes="(max-width: 768px) 100vw, 45vw"
+                  className="object-cover"
+                />
+                <div className="absolute inset-0 bg-gradient-to-t from-[#1f2f43]/65 via-transparent to-transparent" />
+                <div className="absolute inset-x-0 bottom-0 flex items-end justify-between gap-4 p-5 text-white sm:p-7">
+                  <div>
+                    <p className="text-[11px] font-semibold uppercase tracking-[0.18em] text-white/75">
+                      {t("A top-rated find")}
+                    </p>
+                    <h2 className="mt-2 max-w-xs text-xl font-semibold sm:text-2xl">{heroProduct.title}</h2>
+                    <p className="mt-1 text-sm text-white/80">{heroProduct.brand}</p>
+                  </div>
+                  <Link
+                    href={`/products/${heroProduct.id}`}
+                    aria-label={`View ${heroProduct.title}`}
+                    className="grid h-11 w-11 shrink-0 place-items-center rounded-full bg-[#fffaf8] text-[#355070] transition hover:bg-[#e4a3b3]"
+                  >
+                    <Icon name="arrow-right" size={19} />
+                  </Link>
+                </div>
+              </div>
+            ) : (
+              <div className="grid aspect-[4/4.2] place-items-center rounded-[1.6rem] bg-[#f1faee] px-8 text-center">
+                <p className="max-w-sm text-sm leading-6 text-[#68778a]">
+                  {loadError
+                    ? t("The marketplace is temporarily unavailable. Please try again shortly.")
+                    : t("New products are being added to the marketplace.")}
+                </p>
+              </div>
+            )}
+            <div className="absolute -left-3 top-6 rounded-full border border-[#e4a3b3]/60 bg-[#fffaf8] px-4 py-2 text-xs font-semibold text-[#8f4b5b] shadow-md sm:-left-5 sm:top-10">
+              {t("Something for everyone")}
+            </div>
+          </div>
         </div>
-        <div className="flex flex-col gap-4 text-base font-medium sm:flex-row">
-          <a
-            className="flex h-12 w-full items-center justify-center gap-2 rounded-full bg-foreground px-5 text-background transition-colors hover:bg-[#383838] dark:hover:bg-[#ccc] md:w-[158px]"
-            href="https://vercel.com/new?utm_source=create-next-app&utm_medium=appdir-template-tw&utm_campaign=create-next-app"
-            target="_blank"
-            rel="noopener noreferrer"
-          >
-            <Image
-              className="dark:invert h-[14px] w-4"
-              src="/vercel.svg"
-              alt="Vercel logomark"
-              width={16}
-              height={14}
-            />
-            Deploy Now
-          </a>
-          <a
-            className="flex h-12 w-full items-center justify-center rounded-full border border-solid border-black/[.08] px-5 transition-colors hover:border-transparent hover:bg-black/[.04] dark:border-white/[.145] dark:hover:bg-[#1a1a1a] md:w-[158px]"
-            href="https://nextjs.org/docs?utm_source=create-next-app&utm_medium=appdir-template-tw&utm_campaign=create-next-app"
-            target="_blank"
-            rel="noopener noreferrer"
-          >
-            Documentation
-          </a>
+      </section>
+
+      <section className="px-4 py-8 sm:px-6 sm:py-12">
+        <div className="mx-auto max-w-7xl">
+          <div className="mb-6 flex flex-wrap items-end justify-between gap-4">
+            <div>
+              <p className="mb-2 text-[11px] font-semibold uppercase tracking-[0.2em] text-[#b56576]">{t("Top rated across the store")}</p>
+              <h2 className="text-3xl font-semibold tracking-tight sm:text-4xl">{t("Popular right now")}</h2>
+            </div>
+            <Link href="/products" className="inline-flex items-center gap-2 text-sm font-semibold text-[#8f4b5b] transition hover:text-[#355070]">
+              {t("View all products")} <Icon name="arrow-right" size={16} />
+            </Link>
+          </div>
+          {popularProducts.length > 0 ? (
+            <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
+              {popularProducts.map((product) => (
+                <ProductCard key={product.id} product={product} locale={locale} />
+              ))}
+            </div>
+          ) : (
+            <p role={loadError ? "alert" : undefined} className="rounded-2xl border border-[#e4a3b3]/50 bg-[#fffaf8] p-6 text-sm text-[#68778a]">
+              {loadError ? t("We couldn’t load products right now. Please try again later.") : t("No products are available yet.")}
+            </p>
+          )}
         </div>
-      </main>
-    </div>
+      </section>
+
+      <section className="px-4 pb-14 pt-6 sm:px-6 sm:pb-20">
+        <div className="mx-auto max-w-7xl rounded-3xl bg-[#355070] px-6 py-8 text-[#f1faee] sm:px-10 sm:py-10">
+          <div className="mb-6 flex flex-wrap items-end justify-between gap-4">
+            <div>
+              <p className="mb-2 text-[11px] font-semibold uppercase tracking-[0.2em] text-[#e4a3b3]">{t("Explore the marketplace")}</p>
+              <h2 className="text-2xl font-semibold sm:text-3xl">{t("Shop by category")}</h2>
+            </div>
+            <Link href="/categories" className="text-sm font-semibold text-white underline decoration-[#e4a3b3] underline-offset-4">
+              {t("Explore all categories")}
+            </Link>
+          </div>
+          {featuredCategories.length > 0 ? (
+            <div className="grid gap-3 sm:grid-cols-2 lg:grid-cols-4">
+              {featuredCategories.map(({ category, product, productCount }) => (
+                <Link
+                  key={category.slug}
+                  href={`/categories/${category.slug}`}
+                  className="group relative isolate min-h-48 overflow-hidden rounded-2xl border border-white/15 bg-[#263f5a]"
+                >
+                  {product && (
+                    <Image
+                      src={product.thumbnail}
+                      alt={category.name}
+                      fill
+                      sizes="(max-width: 640px) 100vw, (max-width: 1024px) 50vw, 25vw"
+                      className="object-cover transition-transform duration-500 ease-out group-hover:scale-[1.06] motion-reduce:transition-none"
+                    />
+                  )}
+                  <div className="absolute inset-0 bg-gradient-to-t from-[#1f2f43]/90 via-[#1f2f43]/25 to-transparent" />
+                  <div className="absolute inset-x-0 bottom-0 p-5 text-[#f1faee]">
+                    <p className="text-[11px] font-semibold uppercase tracking-[0.16em] text-[#e4a3b3]">
+                      {productCount} {t("products")}
+                    </p>
+                    <h3 className="mt-2 text-xl font-semibold">{category.name}</h3>
+                    <span className="mt-3 inline-flex items-center gap-2 text-sm font-medium">
+                      {t("Shop now")} <Icon name="arrow-right" size={16} className="transition group-hover:translate-x-1" />
+                    </span>
+                  </div>
+                </Link>
+              ))}
+            </div>
+          ) : (
+            <p role={loadError ? "alert" : undefined} className="rounded-2xl border border-white/15 bg-white/[0.06] p-5 text-sm text-white/75">
+              {loadError ? t("Categories are temporarily unavailable. Please try again soon.") : t("Categories will appear here shortly.")}
+            </p>
+          )}
+        </div>
+      </section>
+
+    </main>
   );
 }
