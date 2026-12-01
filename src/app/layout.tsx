@@ -7,6 +7,7 @@ import StoreFooter from "@/components/StoreFooter";
 import { getUsdToInrRate } from "@/lib/exchange-rate";
 import { LOCALES } from "@/lib/i18n";
 import { getRequestLocale } from "@/lib/server-locale";
+import AuthSessionProvider from "@/components/AuthSessionProvider";
 
 const geistSans = Geist({
   variable: "--font-geist-sans",
@@ -21,6 +22,9 @@ const geistMono = Geist_Mono({
 export const metadata: Metadata = {
   title: "Shopnix | Thoughtful finds for every day",
   description: "Shop fashion, home, beauty, tech, and everyday essentials at Shopnix.",
+  icons: {
+    icon: "/shopnix-mark.svg",
+  },
 };
 
 export default async function RootLayout({ children }: LayoutProps<"/">) {
@@ -38,11 +42,13 @@ export default async function RootLayout({ children }: LayoutProps<"/">) {
       className={`${geistSans.variable} ${geistMono.variable} h-full antialiased`}
     >
       <body className="flex min-h-full flex-col">
-        <LocaleProvider initialLocale={locale} usdToInrRate={usdToInrRate}>
-          <Navigation />
-          {children}
-          <StoreFooter locale={locale} />
-        </LocaleProvider>
+        <AuthSessionProvider>
+          <LocaleProvider initialLocale={locale} usdToInrRate={usdToInrRate}>
+            <Navigation />
+            {children}
+            <StoreFooter locale={locale} />
+          </LocaleProvider>
+        </AuthSessionProvider>
       </body>
     </html>
   );

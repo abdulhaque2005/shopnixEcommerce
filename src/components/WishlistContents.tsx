@@ -6,7 +6,7 @@ import { useEffect, useState } from "react";
 import Price from "@/components/Price";
 import { useLocaleSettings } from "@/components/LocaleProvider";
 import { translate } from "@/lib/i18n";
-import { getSalePrice, type CatalogProduct } from "@/lib/catalog";
+import { getSalePrice, type CatalogProduct } from "@/lib/catalog-types";
 import { useWishlistStore } from "@/lib/stores/wishlist.store";
 
 type ProductResponse = CatalogProduct;
@@ -66,32 +66,32 @@ export default function WishlistContents() {
   }
 
   return (
-    <main className="min-h-[65vh] flex-1 bg-[#f6e7e2] px-5 py-10 sm:px-6 sm:py-14">
+    <main className="min-h-[65vh] flex-1 bg-[#FFF1F6] px-5 py-10 sm:px-6 sm:py-14">
       <div className="mx-auto max-w-7xl">
-        <p className="text-xs font-semibold uppercase tracking-[0.2em] text-[#b56576]">{t("Kept close")}</p>
-        <h1 className="mt-2 text-4xl font-semibold tracking-tight text-[#355070]">{t("Your wishlist")}</h1>
+        <p className="text-xs font-semibold uppercase tracking-[0.2em] text-[#EC4899]">{t("Kept close")}</p>
+        <h1 className="mt-2 text-4xl font-semibold tracking-tight text-[#3B1726]">{t("Your wishlist")}</h1>
         {error ? (
-          <p role="alert" className="mt-8 rounded-2xl border border-[#e4a3b3] bg-[#fffaf8] p-5 text-sm text-[#8f4b5b]">{t(error)}</p>
+          <p role="alert" className="mt-8 rounded-2xl border border-[#FBCFE8] bg-[#FFFFFF] p-5 text-sm text-[#BE185D]">{t(error)}</p>
         ) : products.length === 0 ? (
-          <div className="mt-8 rounded-2xl border border-[#e4a3b3]/50 bg-[#fffaf8] px-6 py-14 text-center">
-            <p className="font-medium text-[#355070]">{t("Your wishlist is ready for something lovely.")}</p>
-            <Link href="/products" className="mt-5 inline-flex rounded-full bg-[#b56576] px-6 py-3 text-sm font-semibold text-white hover:bg-[#8f4b5b]">
+          <div className="mt-8 rounded-2xl border border-[#FBCFE8]/50 bg-[#FFFFFF] px-6 py-14 text-center">
+            <p className="font-medium text-[#3B1726]">{t("Your wishlist is ready for something lovely.")}</p>
+            <Link href="/products" className="mt-5 inline-flex rounded-full bg-[#EC4899] px-6 py-3 text-sm font-semibold text-white hover:bg-[#BE185D]">
               {t("Browse products")}
             </Link>
           </div>
         ) : (
           <div className="mt-8 grid gap-5 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4">
             {products.map((product) => (
-              <article key={product.id} className="overflow-hidden rounded-2xl border border-[#e4a3b3]/50 bg-[#fffaf8] p-3">
+              <article key={product.id} className="overflow-hidden rounded-2xl border border-[#FBCFE8]/50 bg-[#FFFFFF] p-3">
                 <Link href={`/products/${product.id}`} className="block">
-                  <div className="relative aspect-[4/4.5] overflow-hidden rounded-xl bg-[#f1faee]">
+                  <div className="relative aspect-[4/4.5] overflow-hidden rounded-xl bg-[#FFF1F6]">
                     <Image src={product.thumbnail} alt={product.title} fill sizes="(max-width: 640px) 50vw, 25vw" className="object-cover" />
                   </div>
-                  <p className="mt-4 text-[11px] font-semibold uppercase tracking-[0.15em] text-[#8f4b5b]">{product.brand}</p>
-                  <h2 className="mt-1 font-medium text-[#355070]">{product.title}</h2>
-                  <p className="mt-2 font-semibold text-[#355070]"><Price amount={getSalePrice(product)} /></p>
+                  <p className="mt-4 text-[11px] font-semibold uppercase tracking-[0.15em] text-[#BE185D]">{product.brand}</p>
+                  <h2 className="mt-1 font-medium text-[#3B1726]">{product.title}</h2>
+                  <p className="mt-2 font-semibold text-[#3B1726]"><Price amount={getSalePrice(product)} /></p>
                 </Link>
-                <button type="button" onClick={() => removeItem(product.id)} className="mt-4 text-xs font-medium text-[#68778a] underline decoration-[#e4a3b3] underline-offset-4 hover:text-[#8f4b5b]">
+                <button type="button" onClick={() => removeItem(product.id)} className="mt-4 text-xs font-medium text-[#7C5A67] underline decoration-[#FBCFE8] underline-offset-4 hover:text-[#BE185D]">
                   {t("Remove from wishlist")}
                 </button>
               </article>

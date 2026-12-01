@@ -5,7 +5,9 @@ import Icon from "@/components/Icon";
 import { useLocaleSettings } from "@/components/LocaleProvider";
 import { translate } from "@/lib/i18n";
 import { useCartStore } from "@/lib/stores/cart.store";
-import { getSalePrice, type CatalogProduct } from "@/lib/catalog";
+import { getSalePrice, type CatalogProduct } from "@/lib/catalog-types";
+import { useRouter } from "next/navigation";
+import { useSession } from "next-auth/react";
 
 export default function ProductPurchaseControls({
   product,
@@ -16,6 +18,9 @@ export default function ProductPurchaseControls({
   const t = (text: string) => translate(locale, text);
   const [quantity, setQuantity] = useState(1);
   const [added, setAdded] = useState(false);
+  const router = useRouter();
+  const { data: session, status: authStatus } = useSession();
+  const authHydrated = authStatus !== "loading";
   const addItem = useCartStore((state) => state.addItem);
   const hasHydrated = useCartStore((state) => state.hasHydrated);
   const isAvailable = product.stock > 0;
@@ -35,15 +40,31 @@ export default function ProductPurchaseControls({
     setAdded(true);
   }
 
+  function buyNow() {
+    if (!authHydrated) return;
+    addItem(
+      {
+        productId: product.id,
+        title: product.title,
+        brand: product.brand,
+        price: getSalePrice(product),
+        image: product.thumbnail,
+        stock: product.stock,
+      },
+      quantity,
+    );
+    router.push(session?.user ? "/checkout" : "/login?redirect=/checkout");
+  }
+
   return (
     <div className="mt-7 flex flex-wrap items-center gap-3">
-      <div className="flex h-12 items-center rounded-full border border-[#e4a3b3] bg-[#fffaf8]">
+      <div className="flex h-12 items-center rounded-full border border-[#FBCFE8] bg-[#FFFFFF]">
         <button
           type="button"
           aria-label={t("Decrease quantity")}
           disabled={quantity <= 1}
           onClick={() => setQuantity((value) => Math.max(1, value - 1))}
-          className="grid h-12 w-11 place-items-center text-[#355070] disabled:opacity-40"
+          className="grid h-12 w-11 place-items-center text-[#3B1726] disabled:opacity-40"
         >
           <Icon name="minus" size={16} />
         </button>
@@ -57,7 +78,7 @@ export default function ProductPurchaseControls({
           onClick={() =>
             setQuantity((value) => Math.min(product.stock, value + 1))
           }
-          className="grid h-12 w-11 place-items-center text-[#355070] disabled:opacity-40"
+          className="grid h-12 w-11 place-items-center text-[#3B1726] disabled:opacity-40"
         >
           <Icon name="plus" size={16} />
         </button>
@@ -66,10 +87,18 @@ export default function ProductPurchaseControls({
         type="button"
         disabled={!isAvailable || !hasHydrated}
         onClick={addToCart}
-        className="inline-flex h-12 flex-1 items-center justify-center gap-2 rounded-full bg-[#b56576] px-7 text-sm font-semibold text-white transition hover:bg-[#8f4b5b] disabled:cursor-not-allowed disabled:opacity-50 sm:flex-none"
+        className="inline-flex h-12 flex-1 items-center justify-center gap-2 rounded-full bg-[#EC4899] px-7 text-sm font-semibold text-white transition hover:bg-[#BE185D] disabled:cursor-not-allowed disabled:opacity-50 sm:flex-none"
       >
         <Icon name="bag" size={18} />
         {!isAvailable ? t("Out of stock") : added ? t("Added to bag") : t("Add to bag")}
+      </button>
+      <button
+        type="button"
+        disabled={!isAvailable || !authHydrated}
+        onClick={buyNow}
+        className="h-12 rounded-full border border-[#EC4899] px-5 text-sm font-semibold text-[#BE185D] transition hover:bg-[#FFF1F6] disabled:cursor-not-allowed disabled:opacity-50"
+      >
+        Buy now
       </button>
     </div>
   );

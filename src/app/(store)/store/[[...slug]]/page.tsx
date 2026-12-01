@@ -92,7 +92,7 @@ export default async function StorePage({
               <Link
                 key={path}
                 href={path}
-                className="block text-sm transition-colors hover:text-[#b56576]"
+                className="block text-sm transition-colors hover:text-[#EC4899]"
                 style={{ color: "var(--color-primary-light)" }}
               >
                 {path}

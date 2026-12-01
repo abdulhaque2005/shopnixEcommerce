@@ -6,6 +6,8 @@ import { getUsdToInrRate } from "@/lib/exchange-rate";
 import { translate } from "@/lib/i18n";
 import { getRequestLocale } from "@/lib/server-locale";
 
+export const dynamic = "force-dynamic";
+
 type SearchParams = {
   q?: string | string[];
   category?: string | string[];
@@ -119,12 +121,12 @@ export default async function ProductsPage({
 
   if (!data.ok) {
     return (
-      <main className="min-h-[70vh] flex-1 bg-[#f6e7e2] px-5 py-14 sm:px-6">
-        <div role="alert" className="mx-auto max-w-2xl rounded-2xl border border-[#e4a3b3]/60 bg-[#fffaf8] px-6 py-12 text-center">
-          <p className="text-xs font-semibold uppercase tracking-[0.2em] text-[#b56576]">{t("The Shopnix marketplace")}</p>
-          <h1 className="mt-3 text-2xl font-semibold text-[#355070]">{t("Products are taking a moment to load")}</h1>
-          <p className="mt-2 text-sm leading-6 text-[#68778a]">{t("Please check your connection and try the catalog again.")}</p>
-          <Link href="/products" className="mt-6 inline-flex rounded-full bg-[#b56576] px-6 py-3 text-sm font-semibold text-white hover:bg-[#8f4b5b]">
+      <main className="min-h-[70vh] flex-1 bg-[#FFF8FB] px-5 py-14 sm:px-6">
+        <div role="alert" className="mx-auto max-w-2xl rounded-2xl border border-[#FBCFE8]/60 bg-[#FFFFFF] px-6 py-12 text-center">
+          <p className="text-xs font-semibold uppercase tracking-[0.2em] text-[#EC4899]">{t("The Shopnix marketplace")}</p>
+          <h1 className="mt-3 text-2xl font-semibold text-[#3B1726]">{t("Products are taking a moment to load")}</h1>
+          <p className="mt-2 text-sm leading-6 text-[#7C5A67]">{t("Please check your connection and try the catalog again.")}</p>
+          <Link href="/products" className="mt-6 inline-flex rounded-full bg-[#EC4899] px-6 py-3 text-sm font-semibold text-white hover:bg-[#BE185D]">
             {t("Try again")}
           </Link>
         </div>
@@ -150,51 +152,51 @@ export default async function ProductsPage({
       }),
   );
   return (
-      <main className="min-h-[70vh] flex-1 bg-[#f6e7e2] text-[#355070]">
+      <main className="min-h-[70vh] flex-1 bg-[#FFF8FB] text-[#3B1726]">
         <section className="px-4 py-9 sm:px-6 sm:py-12">
           <div className="mx-auto max-w-7xl">
             <div className="mb-8 flex flex-wrap items-end justify-between gap-5">
               <div>
-                <p className="mb-2 text-[11px] font-semibold uppercase tracking-[0.2em] text-[#b56576]">{t("The Shopnix marketplace")}</p>
+                <p className="mb-2 text-[11px] font-semibold uppercase tracking-[0.2em] text-[#EC4899]">{t("The Shopnix marketplace")}</p>
                 <h1 className="text-4xl font-semibold tracking-tight sm:text-5xl">
                   {params.category
                     ? categories.find((category) => category.slug === params.category)?.name ?? t("All products")
                     : t("Shop all products")}
                 </h1>
-                <p className="mt-3 max-w-xl text-sm leading-6 text-[#68778a] sm:text-base">
+                <p className="mt-3 max-w-xl text-sm leading-6 text-[#7C5A67] sm:text-base">
                   {t("Explore products across every department, all in one place.")}
                 </p>
               </div>
-              <span className="rounded-full border border-[#e4a3b3]/70 bg-[#fffaf8] px-4 py-2 text-sm text-[#68778a]">
+              <span className="rounded-full border border-[#FBCFE8]/70 bg-[#FFFFFF] px-4 py-2 text-sm text-[#7C5A67]">
                 {result.total} {t(result.total === 1 ? "product" : "products")}
               </span>
             </div>
 
             <div className="grid gap-7 lg:grid-cols-[240px_1fr]">
-              <aside className="h-fit rounded-2xl border border-[#e4a3b3]/60 bg-[#fffaf8] p-5">
+              <aside className="h-fit rounded-2xl border border-[#FBCFE8]/60 bg-[#FFFFFF] p-5">
                 <div className="mb-5 flex items-center gap-2">
-                  <Icon name="search" size={17} className="text-[#b56576]" />
+                  <Icon name="search" size={17} className="text-[#EC4899]" />
                   <h2 className="font-semibold">{t("Refine your edit")}</h2>
                 </div>
                 <form action="/products" method="get" className="space-y-5">
                   <div>
-                    <label htmlFor="catalog-search" className="mb-1.5 block text-xs font-semibold uppercase tracking-wider text-[#68778a]">{t("Search")}</label>
+                    <label htmlFor="catalog-search" className="mb-1.5 block text-xs font-semibold uppercase tracking-wider text-[#7C5A67]">{t("Search")}</label>
                     <input
                       id="catalog-search"
                       type="search"
                       name="q"
                       defaultValue={params.q}
                       placeholder={t("What are you looking for?")}
-                      className="h-11 w-full rounded-xl border border-[#e4a3b3]/80 bg-white px-3 text-sm text-[#355070] outline-none transition placeholder:text-[#8994a2] focus:border-[#b56576] focus:ring-2 focus:ring-[#b56576]/15"
+                      className="h-11 w-full rounded-xl border border-[#FBCFE8]/80 bg-white px-3 text-sm text-[#3B1726] outline-none transition placeholder:text-[#A68A94] focus:border-[#EC4899] focus:ring-2 focus:ring-[#EC4899]/15"
                     />
                   </div>
                   <div>
-                    <label htmlFor="category" className="mb-1.5 block text-xs font-semibold uppercase tracking-wider text-[#68778a]">{t("Category")}</label>
+                    <label htmlFor="category" className="mb-1.5 block text-xs font-semibold uppercase tracking-wider text-[#7C5A67]">{t("Category")}</label>
                     <select
                       id="category"
                       name="category"
                       defaultValue={params.category}
-                      className="h-11 w-full rounded-xl border border-[#e4a3b3]/80 bg-white px-3 text-sm text-[#355070] outline-none focus:border-[#b56576] focus:ring-2 focus:ring-[#b56576]/15"
+                      className="h-11 w-full rounded-xl border border-[#FBCFE8]/80 bg-white px-3 text-sm text-[#3B1726] outline-none focus:border-[#EC4899] focus:ring-2 focus:ring-[#EC4899]/15"
                     >
                       <option value="">{t("All categories")}</option>
                       {categories.map((category) => (
@@ -203,12 +205,12 @@ export default async function ProductsPage({
                     </select>
                   </div>
                   <div>
-                    <label htmlFor="brand" className="mb-1.5 block text-xs font-semibold uppercase tracking-wider text-[#68778a]">{t("Brand")}</label>
+                    <label htmlFor="brand" className="mb-1.5 block text-xs font-semibold uppercase tracking-wider text-[#7C5A67]">{t("Brand")}</label>
                     <select
                       id="brand"
                       name="brand"
                       defaultValue={params.brand}
-                      className="h-11 w-full rounded-xl border border-[#e4a3b3]/80 bg-white px-3 text-sm text-[#355070] outline-none focus:border-[#b56576] focus:ring-2 focus:ring-[#b56576]/15"
+                      className="h-11 w-full rounded-xl border border-[#FBCFE8]/80 bg-white px-3 text-sm text-[#3B1726] outline-none focus:border-[#EC4899] focus:ring-2 focus:ring-[#EC4899]/15"
                     >
                       <option value="">{t("All brands")}</option>
                       {params.brand && !brands.includes(params.brand) && (
@@ -220,13 +222,13 @@ export default async function ProductsPage({
                     </select>
                   </div>
                   <fieldset>
-                    <legend className="mb-1.5 text-xs font-semibold uppercase tracking-wider text-[#68778a]">{t("Price range")}</legend>
+                    <legend className="mb-1.5 text-xs font-semibold uppercase tracking-wider text-[#7C5A67]">{t("Price range")}</legend>
                     <label className="sr-only" htmlFor="price-range">{t("Choose a price range")}</label>
                     <select
                       id="price-range"
                       name="priceRange"
                       defaultValue={selectedPriceRange}
-                      className="h-11 w-full rounded-xl border border-[#e4a3b3]/80 bg-white px-3 text-sm text-[#355070] outline-none focus:border-[#b56576] focus:ring-2 focus:ring-[#b56576]/15"
+                      className="h-11 w-full rounded-xl border border-[#FBCFE8]/80 bg-white px-3 text-sm text-[#3B1726] outline-none focus:border-[#EC4899] focus:ring-2 focus:ring-[#EC4899]/15"
                     >
                       <option value="">{t("Any price")}</option>
                       {priceRanges.map((range) => (
@@ -240,19 +242,19 @@ export default async function ProductsPage({
                   <input type="hidden" name="minPrice" value={params.minPrice} />
                   <input type="hidden" name="maxPrice" value={params.maxPrice} />
                   <input type="hidden" name="sort" value={params.sort} />
-                  <button type="submit" className="h-11 w-full rounded-full bg-[#355070] text-sm font-semibold text-white transition hover:bg-[#263f5a]">
+                  <button type="submit" className="h-11 w-full rounded-full bg-[#3B1726] text-sm font-semibold text-white transition hover:bg-[#6B2742]">
                     {t("Apply filters")}
                   </button>
-                  <Link href="/products" className="block text-center text-xs font-medium text-[#8f4b5b] underline decoration-[#e4a3b3] underline-offset-4">
+                  <Link href="/products" className="block text-center text-xs font-medium text-[#BE185D] underline decoration-[#FBCFE8] underline-offset-4">
                     {t("Clear all filters")}
                   </Link>
                 </form>
               </aside>
 
               <div>
-                <div className="mb-5 flex flex-wrap items-center justify-between gap-3 border-b border-[#e4a3b3]/70 pb-4">
-                  <p className="text-sm text-[#68778a]">
-                    {params.q ? <>{t("Results for")} <span className="font-semibold text-[#355070]">“{params.q}”</span></> : t("Browse all departments")}
+                <div className="mb-5 flex flex-wrap items-center justify-between gap-3 border-b border-[#FBCFE8]/70 pb-4">
+                  <p className="text-sm text-[#7C5A67]">
+                    {params.q ? <>{t("Results for")} <span className="font-semibold text-[#3B1726]">“{params.q}”</span></> : t("Browse all departments")}
                   </p>
                   <form action="/products" method="get" className="flex items-center gap-2">
                     {params.q && <input type="hidden" name="q" value={params.q} />}
@@ -260,12 +262,12 @@ export default async function ProductsPage({
                     {params.brand && <input type="hidden" name="brand" value={params.brand} />}
                     {params.minPrice && <input type="hidden" name="minPrice" value={params.minPrice} />}
                     {params.maxPrice && <input type="hidden" name="maxPrice" value={params.maxPrice} />}
-                    <label htmlFor="sort" className="text-xs font-medium text-[#68778a]">{t("Sort by")}</label>
+                    <label htmlFor="sort" className="text-xs font-medium text-[#7C5A67]">{t("Sort by")}</label>
                     <select
                       id="sort"
                       name="sort"
                       defaultValue={params.sort}
-                      className="h-10 rounded-full border border-[#e4a3b3]/80 bg-[#fffaf8] px-3 text-xs font-medium text-[#355070] outline-none focus:border-[#b56576]"
+                      className="h-10 rounded-full border border-[#FBCFE8]/80 bg-[#FFFFFF] px-3 text-xs font-medium text-[#3B1726] outline-none focus:border-[#EC4899]"
                     >
                       <option value="featured">{t("Featured")}</option>
                       <option value="newest">{t("Newest")}</option>
@@ -273,7 +275,7 @@ export default async function ProductsPage({
                       <option value="price-desc">{t("Price: high to low")}</option>
                       <option value="rating">{t("Top rated")}</option>
                     </select>
-                    <button type="submit" className="rounded-full bg-[#355070] px-3 py-2 text-xs font-semibold text-white transition hover:bg-[#263f5a]">
+                    <button type="submit" className="rounded-full bg-[#3B1726] px-3 py-2 text-xs font-semibold text-white transition hover:bg-[#6B2742]">
                       {t("Apply")}
                     </button>
                   </form>
@@ -286,31 +288,31 @@ export default async function ProductsPage({
                     ))}
                   </div>
                 ) : (
-                  <div className="rounded-2xl border border-[#e4a3b3]/50 bg-[#fffaf8] px-6 py-16 text-center">
+                  <div className="rounded-2xl border border-[#FBCFE8]/50 bg-[#FFFFFF] px-6 py-16 text-center">
                     <h2 className="text-lg font-semibold">{t("No products match those filters")}</h2>
-                    <p className="mt-2 text-sm text-[#68778a]">{t("Try a different search or clear some filters.")}</p>
-                    <Link href="/products" className="mt-5 inline-flex rounded-full bg-[#b56576] px-5 py-2.5 text-sm font-semibold text-white hover:bg-[#8f4b5b]">
+                    <p className="mt-2 text-sm text-[#7C5A67]">{t("Try a different search or clear some filters.")}</p>
+                    <Link href="/products" className="mt-5 inline-flex rounded-full bg-[#EC4899] px-5 py-2.5 text-sm font-semibold text-white hover:bg-[#BE185D]">
                       {t("View all products")}
                     </Link>
                   </div>
                 )}
 
                 {result.totalPages > 1 && (
-                  <nav aria-label={t("Product pages")} className="mt-8 flex items-center justify-between border-t border-[#e4a3b3]/70 pt-5">
+                  <nav aria-label={t("Product pages")} className="mt-8 flex items-center justify-between border-t border-[#FBCFE8]/70 pt-5">
                     <Link
                       aria-disabled={result.page === 1}
                       tabIndex={result.page === 1 ? -1 : undefined}
                       href={pageHref(params, result.page - 1)}
-                      className={`rounded-full border border-[#e4a3b3] bg-[#fffaf8] px-4 py-2 text-sm font-medium ${result.page === 1 ? "pointer-events-none opacity-40" : "hover:border-[#b56576]"}`}
+                      className={`rounded-full border border-[#FBCFE8] bg-[#FFFFFF] px-4 py-2 text-sm font-medium ${result.page === 1 ? "pointer-events-none opacity-40" : "hover:border-[#EC4899]"}`}
                     >
                       {t("Previous")}
                     </Link>
-                    <p className="text-sm text-[#68778a]">{t("Page")} {result.page} {t("of")} {result.totalPages}</p>
+                    <p className="text-sm text-[#7C5A67]">{t("Page")} {result.page} {t("of")} {result.totalPages}</p>
                     <Link
                       aria-disabled={result.page === result.totalPages}
                       tabIndex={result.page === result.totalPages ? -1 : undefined}
                       href={pageHref(params, result.page + 1)}
-                      className={`rounded-full border border-[#e4a3b3] bg-[#fffaf8] px-4 py-2 text-sm font-medium ${result.page === result.totalPages ? "pointer-events-none opacity-40" : "hover:border-[#b56576]"}`}
+                      className={`rounded-full border border-[#FBCFE8] bg-[#FFFFFF] px-4 py-2 text-sm font-medium ${result.page === result.totalPages ? "pointer-events-none opacity-40" : "hover:border-[#EC4899]"}`}
                     >
                       {t("Next")}
                     </Link>

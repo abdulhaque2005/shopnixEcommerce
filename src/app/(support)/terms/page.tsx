@@ -58,7 +58,7 @@ export default async function TermsPage() {
           <div className="mt-12">
             <Link
               href="/"
-              className="text-sm font-medium transition-colors hover:text-[#b56576]"
+              className="text-sm font-medium transition-colors hover:text-[#EC4899]"
               style={{ color: "var(--color-primary-light)" }}
             >
               ← {t("Back to Home")}

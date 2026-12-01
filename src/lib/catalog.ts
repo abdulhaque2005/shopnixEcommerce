@@ -1,39 +1,11 @@
-const API_BASE_URL = "https://dummyjson.com";
-const CACHE_OPTIONS = { next: { revalidate: 60 } };
+import "server-only";
 
-export type CatalogProduct = {
-  id: number;
-  title: string;
-  description: string;
-  category: string;
-  price: number;
-  discountPercentage: number;
-  rating: number;
-  stock: number;
-  brand: string;
-  thumbnail: string;
-  images: string[];
-  availabilityStatus: string;
-  returnPolicy: string;
-  shippingInformation: string;
-  reviews?: {
-    rating: number;
-    comment: string;
-    date: string;
-    reviewerName: string;
-  }[];
-};
-
-export type CatalogCategory = {
-  slug: string;
-  name: string;
-  url: string;
-};
-
-type ProductsResponse = {
-  products: CatalogProduct[];
-  total: number;
-};
+import { connectToDatabase } from "@/lib/mongodb";
+import Product from "@/models/Product";
+import Review from "@/models/Review";
+import type { CatalogCategory, CatalogProduct } from "@/lib/catalog-types";
+export { getSalePrice } from "@/lib/catalog-types";
+export type { CatalogCategory, CatalogProduct } from "@/lib/catalog-types";
 
 type ProductQuery = {
   query?: string;
@@ -47,31 +19,36 @@ type ProductQuery = {
   pageSize?: number;
 };
 
-function assertProductsResponse(value: unknown): ProductsResponse {
-  if (
-    typeof value !== "object" ||
-    value === null ||
-    !("products" in value) ||
-    !Array.isArray(value.products)
-  ) {
-    throw new Error("The product service returned an unexpected response.");
-  }
-
-  return value as ProductsResponse;
-}
-
-async function fetchProducts(path: string): Promise<CatalogProduct[]> {
-  const response = await fetch(`${API_BASE_URL}${path}`, CACHE_OPTIONS);
-
-  if (!response.ok) {
-    throw new Error(`The product service responded with status ${response.status}.`);
-  }
-
-  const payload: unknown = await response.json();
-  return assertProductsResponse(payload).products.map((product) => ({
-    ...product,
-    brand: typeof product.brand === "string" ? product.brand : "",
-  }));
+function toCatalogProduct(product: {
+  productId?: number | null;
+  _id: { toString(): string };
+  title: string;
+  description: string;
+  category: string;
+  price: number;
+  discountPercentage: number;
+  rating: number;
+  stock: number;
+  brand: string;
+  thumbnail: string;
+  images: string[];
+}): CatalogProduct {
+  return {
+    id: product.productId ?? Number.parseInt(product._id.toString().slice(-8), 16),
+    title: product.title,
+    description: product.description,
+    category: product.category,
+    price: product.price,
+    discountPercentage: product.discountPercentage,
+    rating: product.rating,
+    stock: product.stock,
+    brand: product.brand,
+    thumbnail: product.thumbnail,
+    images: product.images,
+    availabilityStatus: product.stock > 0 ? "In Stock" : "Out of Stock",
+    returnPolicy: "7-day return window",
+    shippingInformation: "Standard delivery",
+  };
 }
 
 export async function getProducts({
@@ -85,70 +62,34 @@ export async function getProducts({
   page = 1,
   pageSize = 12,
 }: ProductQuery = {}) {
-  const normalizedQuery = query.trim();
-  const endpoint = normalizedQuery
-    ? `/products/search?q=${encodeURIComponent(normalizedQuery)}&limit=0`
-    : category
-      ? `/products/category/${encodeURIComponent(category)}?limit=0`
-      : "/products?limit=0";
-
-  let products = await fetchProducts(endpoint);
-
-  if (category && normalizedQuery) {
-    products = products.filter((product) => product.category === category);
+  await connectToDatabase();
+  const dbQuery: Record<string, unknown> = { isActive: true };
+  if (category) dbQuery.category = category.toLowerCase();
+  if (query.trim()) {
+    const expression = new RegExp(query.trim().replace(/[.*+?^${}()|[\]\\]/g, "\\$&"), "i");
+    dbQuery.$or = [{ title: expression }, { description: expression }, { brand: expression }];
   }
+  if (brand) dbQuery.brand = new RegExp(brand.replace(/[.*+?^${}()|[\]\\]/g, "\\$&"), "i");
 
-  if (brand) {
-    products = products.filter(
-      (product) => product.brand.toLowerCase().includes(brand.toLowerCase()),
-    );
+  const documents = await Product.find(dbQuery).lean();
+  let products = documents.map((product) => toCatalogProduct(product));
+  const rate = usdToInrRate ?? 1;
+  const low = minPrice ? Number(minPrice) : undefined;
+  const high = maxPrice ? Number(maxPrice) : undefined;
+  if (low !== undefined && Number.isFinite(low)) {
+    products = products.filter((product) => product.price * (1 - product.discountPercentage / 100) * rate >= low);
   }
-
-  const lowerPrice = minPrice ? Number(minPrice) : undefined;
-  const upperPrice = maxPrice ? Number(maxPrice) : undefined;
-  const hasValidPriceFilter =
-    (lowerPrice !== undefined && Number.isFinite(lowerPrice)) ||
-    (upperPrice !== undefined && Number.isFinite(upperPrice));
-  if (
-    hasValidPriceFilter &&
-    (usdToInrRate === undefined || !Number.isFinite(usdToInrRate) || usdToInrRate <= 0)
-  ) {
-    throw new Error("A valid USD to INR exchange rate is required for price filtering.");
-  }
-  const priceRate = usdToInrRate ?? 1;
-
-  if (lowerPrice !== undefined && Number.isFinite(lowerPrice)) {
-    products = products.filter(
-      (product) => getSalePrice(product) * priceRate >= lowerPrice,
-    );
-  }
-
-  if (upperPrice !== undefined && Number.isFinite(upperPrice)) {
-    products = products.filter(
-      (product) => getSalePrice(product) * priceRate <= upperPrice,
-    );
+  if (high !== undefined && Number.isFinite(high)) {
+    products = products.filter((product) => product.price * (1 - product.discountPercentage / 100) * rate <= high);
   }
 
   switch (sort) {
-    case "featured":
-      products.sort((first, second) => second.rating - first.rating);
-      break;
-    case "price-asc":
-      products.sort(
-        (first, second) => getSalePrice(first) - getSalePrice(second),
-      );
-      break;
-    case "price-desc":
-      products.sort(
-        (first, second) => getSalePrice(second) - getSalePrice(first),
-      );
-      break;
+    case "price-asc": products.sort((a, b) => a.price - b.price); break;
+    case "price-desc": products.sort((a, b) => b.price - a.price); break;
+    case "newest": products.sort((a, b) => b.id - a.id); break;
     case "rating":
-      products.sort((first, second) => second.rating - first.rating);
-      break;
-    case "newest":
-      products.sort((first, second) => second.id - first.id);
-      break;
+    case "featured":
+    default: products.sort((a, b) => b.rating - a.rating); break;
   }
 
   const total = products.length;
@@ -156,7 +97,6 @@ export async function getProducts({
   const totalPages = Math.max(1, Math.ceil(total / safePageSize));
   const safePage = Math.min(Math.max(1, page), totalPages);
   const start = (safePage - 1) * safePageSize;
-
   return {
     products: products.slice(start, start + safePageSize),
     total,
@@ -166,41 +106,34 @@ export async function getProducts({
 }
 
 export async function getProductById(id: string | number) {
-  const response = await fetch(
-    `${API_BASE_URL}/products/${encodeURIComponent(String(id))}`,
-    CACHE_OPTIONS,
-  );
+  await connectToDatabase();
+  const numericId = Number(id);
+  const product = Number.isSafeInteger(numericId)
+    ? await Product.findOne({ productId: numericId, isActive: true }).lean()
+    : null;
+  if (!product) return null;
 
-  if (response.status === 404) {
-    return null;
-  }
-
-  if (!response.ok) {
-    throw new Error(`The product service responded with status ${response.status}.`);
-  }
-
-  const product = (await response.json()) as CatalogProduct;
-  return {
-    ...product,
-    brand: typeof product.brand === "string" ? product.brand : "",
-  };
+  const reviews = await Review.find({ product: product._id })
+    .sort({ createdAt: -1 })
+    .populate("user", "name")
+    .lean();
+  const mapped = toCatalogProduct(product);
+  mapped.reviews = reviews.map((review) => ({
+    rating: review.rating,
+    comment: review.comment,
+    date: review.createdAt.toISOString(),
+    reviewerName: (review.user as unknown as { name?: string })?.name || "Shopnix customer",
+    verifiedPurchase: true,
+  }));
+  return mapped;
 }
 
 export async function getProductCategories(): Promise<CatalogCategory[]> {
-  const response = await fetch(`${API_BASE_URL}/products/categories`, CACHE_OPTIONS);
-
-  if (!response.ok) {
-    throw new Error(`The category service responded with status ${response.status}.`);
-  }
-
-  const payload: unknown = await response.json();
-  if (!Array.isArray(payload)) {
-    throw new Error("The category service returned an unexpected response.");
-  }
-
-  return payload as CatalogCategory[];
-}
-
-export function getSalePrice(product: CatalogProduct) {
-  return product.price * (1 - product.discountPercentage / 100);
+  await connectToDatabase();
+  const slugs = await Product.distinct("category", { isActive: true });
+  return slugs.sort().map((slug: string) => ({
+    slug,
+    name: slug.split("-").map((part: string) => part.charAt(0).toUpperCase() + part.slice(1)).join(" "),
+    url: `/categories/${slug}`,
+  }));
 }

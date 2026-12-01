@@ -1,8 +1,11 @@
 import Link from "next/link";
+import Icon from "@/components/Icon";
 import ProductCard from "@/components/ProductCard";
 import { getProducts } from "@/lib/catalog";
 import { translate } from "@/lib/i18n";
 import { getRequestLocale } from "@/lib/server-locale";
+
+export const dynamic = "force-dynamic";
 
 async function loadPhones() {
   try {
@@ -24,8 +27,8 @@ export default async function MobilePage() {
 
   if (!data.ok) {
     return (
-      <main className="min-h-[65vh] flex-1 bg-[#f6e7e2] px-5 py-14 sm:px-6">
-        <p role="alert" className="mx-auto max-w-2xl rounded-2xl border border-[#e4a3b3]/60 bg-[#fffaf8] p-8 text-center text-[#68778a]">
+      <main className="min-h-[65vh] flex-1 bg-[#FFF1F6] px-5 py-14 sm:px-6">
+        <p role="alert" className="mx-auto max-w-2xl rounded-2xl border border-[#FBCFE8]/60 bg-[#FFFFFF] p-8 text-center text-[#7C5A67]">
           {t("Smartphone products are temporarily unavailable.")}
         </p>
       </main>
@@ -33,22 +36,22 @@ export default async function MobilePage() {
   }
 
   return (
-    <main className="min-h-[70vh] flex-1 bg-[#f6e7e2] px-4 py-9 text-[#355070] sm:px-6 sm:py-12">
+    <main className="min-h-[70vh] flex-1 bg-[#FFF8FB] px-4 py-9 text-[#3B1726] sm:px-6 sm:py-12">
       <div className="mx-auto max-w-7xl">
-        <nav aria-label={t("Breadcrumb")} className="mb-7 flex items-center gap-2 text-xs text-[#68778a]">
-          <Link href="/" className="hover:text-[#b56576]">{t("Home")}</Link>
-          <span aria-hidden="true">/</span>
-          <Link href="/categories/electronics" className="hover:text-[#b56576]">{t("Technology")}</Link>
-          <span aria-hidden="true">/</span>
-          <span aria-current="page" className="font-medium text-[#8f4b5b]">{t("Smartphones")}</span>
-        </nav>
+        <Link
+          href="/categories/electronics"
+          className="mb-7 inline-flex items-center gap-2 text-sm font-semibold text-[#7C5A67] transition hover:text-[#BE185D]"
+        >
+          <Icon name="arrow-right" size={16} className="rotate-180" />
+          {t("Back to technology")}
+        </Link>
         <div className="mb-8 flex flex-wrap items-end justify-between gap-4">
           <div>
-            <p className="mb-2 text-[11px] font-semibold uppercase tracking-[0.2em] text-[#b56576]">{t("Technology")}</p>
+            <p className="mb-2 text-[11px] font-semibold uppercase tracking-[0.2em] text-[#EC4899]">{t("Technology")}</p>
             <h1 className="text-4xl font-semibold tracking-tight sm:text-5xl">{t("Smartphones")}</h1>
-            <p className="mt-3 text-sm text-[#68778a]">{t("Explore the latest in everyday mobile technology.")}</p>
+            <p className="mt-3 text-sm text-[#7C5A67]">{t("Explore the latest in everyday mobile technology.")}</p>
           </div>
-          <span className="text-sm text-[#68778a]">{data.result.total} {t("products")}</span>
+          <span className="text-sm text-[#7C5A67]">{data.result.total} {t("products")}</span>
         </div>
         {data.result.products.length > 0 ? (
           <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4">
@@ -57,7 +60,7 @@ export default async function MobilePage() {
             ))}
           </div>
         ) : (
-          <p className="rounded-2xl border border-[#e4a3b3]/50 bg-[#fffaf8] p-6 text-sm text-[#68778a]">
+          <p className="rounded-2xl border border-[#FBCFE8]/50 bg-[#FFFFFF] p-6 text-sm text-[#7C5A67]">
             {t("No smartphone products are available right now.")}
           </p>
         )}

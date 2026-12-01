@@ -18,6 +18,7 @@ type CartStore = {
   hasHydrated: boolean;
   setHasHydrated: (value: boolean) => void;
   addItem: (item: Omit<CartItem, "quantity">, quantity?: number) => void;
+  setItems: (items: CartItem[]) => void;
   setQuantity: (productId: number, quantity: number) => void;
   removeItem: (productId: number) => void;
   clearCart: () => void;
@@ -29,6 +30,7 @@ export const useCartStore = create<CartStore>()(
       items: [],
       hasHydrated: false,
       setHasHydrated: (value) => set({ hasHydrated: value }),
+      setItems: (items) => set({ items }),
       addItem: (item, quantity = 1) =>
         set((state) => {
           const currentItem = state.items.find(

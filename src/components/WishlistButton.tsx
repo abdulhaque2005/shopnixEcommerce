@@ -23,7 +23,7 @@ export default function WishlistButton({
       aria-pressed={isSaved}
       disabled={!hasHydrated}
       onClick={() => toggleItem(productId)}
-      className={`grid h-10 w-10 place-items-center rounded-full border border-[#e4a3b3]/70 bg-[#fffaf8] text-[#8f4b5b] shadow-sm transition hover:border-[#b56576] hover:bg-[#f6e7e2] disabled:cursor-not-allowed ${className}`}
+      className={`grid h-10 w-10 place-items-center rounded-full border border-[#FBCFE8]/70 bg-[#FFFFFF] text-[#BE185D] shadow-sm transition hover:border-[#EC4899] hover:bg-[#FFF1F6] disabled:cursor-not-allowed ${className}`}
     >
       <Icon name="heart" size={18} filled={isSaved} />
     </button>

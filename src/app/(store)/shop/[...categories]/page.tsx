@@ -14,7 +14,7 @@ export default async function ShopCatchAllPage({
         <div className="mx-auto max-w-3xl">
           <div className="mb-6 flex flex-wrap items-center gap-2 text-sm"
                style={{ color: "var(--color-text-muted)" }}>
-            <Link href="/" className="transition-colors hover:text-[#b56576]">Home</Link>
+            <Link href="/" className="transition-colors hover:text-[#EC4899]">Home</Link>
             <span>/</span>
             <span>Shop</span>
             {categories.map((segment, index) => (
@@ -92,7 +92,7 @@ export default async function ShopCatchAllPage({
               <Link
                 key={path}
                 href={path}
-                className="block text-sm transition-colors hover:text-[#b56576]"
+                className="block text-sm transition-colors hover:text-[#EC4899]"
                 style={{ color: "var(--color-primary-light)" }}
               >
                 {path}

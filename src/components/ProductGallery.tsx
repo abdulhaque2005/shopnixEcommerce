@@ -2,7 +2,7 @@
 
 import Image from "next/image";
 import { useState } from "react";
-import type { CatalogProduct } from "@/lib/catalog";
+import type { CatalogProduct } from "@/lib/catalog-types";
 
 export default function ProductGallery({ product }: { product: CatalogProduct }) {
   const images = product.images?.length > 0 ? product.images : [product.thumbnail];
@@ -18,10 +18,10 @@ export default function ProductGallery({ product }: { product: CatalogProduct })
             aria-label={`View product image ${index + 1}`}
             aria-pressed={selectedImage === image}
             onClick={() => setSelectedImage(image)}
-            className={`relative h-16 w-16 shrink-0 overflow-hidden rounded-xl border bg-[#f1faee] transition sm:h-[76px] sm:w-[76px] ${
+            className={`relative h-16 w-16 shrink-0 overflow-hidden rounded-xl border bg-[#FFF1F6] transition sm:h-[76px] sm:w-[76px] ${
               selectedImage === image
-                ? "border-[#b56576] ring-2 ring-[#b56576]/20"
-                : "border-[#e4a3b3]/60 hover:border-[#b56576]"
+                ? "border-[#EC4899] ring-2 ring-[#EC4899]/20"
+                : "border-[#FBCFE8]/60 hover:border-[#EC4899]"
             }`}
           >
             <Image
@@ -35,7 +35,7 @@ export default function ProductGallery({ product }: { product: CatalogProduct })
           </button>
         ))}
       </div>
-      <div className="group relative order-1 aspect-[4/4.5] cursor-zoom-in overflow-hidden rounded-2xl bg-[#f1faee] sm:order-2">
+      <div className="group relative order-1 aspect-[4/4.5] cursor-zoom-in overflow-hidden rounded-2xl bg-[#FFF1F6] sm:order-2">
         <Image
           src={selectedImage}
           alt={product.title}
