@@ -6,6 +6,7 @@ const cartSchema = z.object({
   items: z.array(z.object({
     productId: z.number().int().positive(),
     quantity: z.number().int().positive().max(99),
+    variant: z.string().trim().max(120).optional(),
   })).max(100),
 });
 

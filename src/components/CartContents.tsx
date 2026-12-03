@@ -40,9 +40,9 @@ export default function CartContents() {
           </p>
           <Link
             href="/products"
-            className="mt-7 inline-flex items-center gap-2 rounded-full bg-[#EC4899] px-6 py-3 text-sm font-semibold text-white transition hover:bg-[#BE185D]"
+            className="group mt-7 inline-flex min-h-12 items-center gap-2 rounded-full bg-gradient-to-r from-[#BE185D] to-[#EC4899] px-6 py-3 text-sm font-semibold text-white shadow-md shadow-[#EC4899]/20 transition duration-200 hover:-translate-y-0.5 hover:shadow-lg focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#BE185D] focus-visible:ring-offset-2"
           >
-            {t("Browse products")} <Icon name="arrow-right" size={17} />
+            {t("Browse products")} <Icon name="arrow-right" size={17} className="transition-transform group-hover:translate-x-1" />
           </Link>
         </div>
       </main>
@@ -70,7 +70,7 @@ export default function CartContents() {
           <section aria-label={t("Items in your shopping bag")} className="space-y-3">
             {items.map((item) => (
               <article
-                key={item.productId}
+                key={`${item.productId}-${item.variant ?? ""}`}
                 className="grid grid-cols-[88px_1fr] gap-4 rounded-2xl border border-[#FBCFE8]/50 bg-[#FFFFFF] p-3 sm:grid-cols-[112px_1fr_auto]"
               >
                 <Link
@@ -84,6 +84,9 @@ export default function CartContents() {
                   <Link href={`/products/${item.productId}`} className="mt-1 line-clamp-2 font-medium text-[#3B1726] hover:text-[#BE185D]">
                     {item.title}
                   </Link>
+                  {item.variant && (
+                    <p className="mt-0.5 text-xs text-[#7C5A67]">{item.variant}</p>
+                  )}
                   <p className="mt-2 font-semibold text-[#3B1726]"><Price amount={item.price} /></p>
                 </div>
                 <div className="col-span-2 flex items-center justify-between border-t border-[#FBCFE8]/40 pt-3 sm:col-span-1 sm:flex-col sm:items-end sm:justify-center sm:border-0 sm:pt-0">
@@ -92,7 +95,7 @@ export default function CartContents() {
                       type="button"
                       aria-label={`${t("Decrease quantity")} ${item.title}`}
                       disabled={item.quantity <= 1}
-                      onClick={() => setQuantity(item.productId, item.quantity - 1)}
+                      onClick={() => setQuantity(item.productId, item.quantity - 1, item.variant ?? "")}
                       className="grid h-9 w-8 place-items-center text-[#3B1726] disabled:opacity-40"
                     >
                       <Icon name="minus" size={14} />
@@ -102,7 +105,7 @@ export default function CartContents() {
                       type="button"
                       aria-label={`${t("Increase quantity")} ${item.title}`}
                       disabled={item.quantity >= item.stock}
-                      onClick={() => setQuantity(item.productId, item.quantity + 1)}
+                      onClick={() => setQuantity(item.productId, item.quantity + 1, item.variant ?? "")}
                       className="grid h-9 w-8 place-items-center text-[#3B1726] disabled:opacity-40"
                     >
                       <Icon name="plus" size={14} />
@@ -110,7 +113,7 @@ export default function CartContents() {
                   </div>
                   <button
                     type="button"
-                    onClick={() => removeItem(item.productId)}
+                    onClick={() => removeItem(item.productId, item.variant ?? "")}
                     className="mt-0 text-xs font-medium text-[#7C5A67] underline decoration-[#FBCFE8] underline-offset-4 hover:text-[#BE185D] sm:mt-3"
                   >
                     {t("Remove")}
@@ -134,7 +137,7 @@ export default function CartContents() {
             </div>
             <Link
               href={authHydrated && session?.user ? "/checkout" : "/login?redirect=/checkout"}
-              className="mt-6 flex h-12 items-center justify-center rounded-full bg-[#EC4899] px-6 text-sm font-semibold text-white transition hover:bg-[#BE185D]"
+              className="mt-6 flex h-12 items-center justify-center rounded-full bg-gradient-to-r from-[#BE185D] to-[#EC4899] px-6 text-sm font-semibold text-white shadow-md shadow-[#EC4899]/20 transition duration-200 hover:-translate-y-0.5 hover:shadow-lg focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#BE185D] focus-visible:ring-offset-2"
             >
               {t("Continue to checkout")}
             </Link>

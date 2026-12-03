@@ -1,5 +1,6 @@
 import "server-only";
 
+import mongoose from "mongoose";
 import { connectToDatabase } from "@/lib/mongodb";
 import Product from "@/models/Product";
 import Review from "@/models/Review";
@@ -28,10 +29,22 @@ function toCatalogProduct(product: {
   price: number;
   discountPercentage: number;
   rating: number;
+  numReviews: number;
   stock: number;
   brand: string;
   thumbnail: string;
   images: string[];
+  model3dUrl?: string;
+  sizes?: string[];
+  colors?: Array<{ name: string; hex: string }>;
+  variants?: Array<{
+    sku?: string | null;
+    color?: string | null;
+    size?: string | null;
+    stock: number;
+    price?: number | null;
+    model3dUrl?: string | null;
+  }>;
 }): CatalogProduct {
   return {
     id: product.productId ?? Number.parseInt(product._id.toString().slice(-8), 16),
@@ -41,10 +54,26 @@ function toCatalogProduct(product: {
     price: product.price,
     discountPercentage: product.discountPercentage,
     rating: product.rating,
+    numReviews: product.numReviews,
     stock: product.stock,
     brand: product.brand,
     thumbnail: product.thumbnail,
     images: product.images,
+    model3dUrl: product.model3dUrl || undefined,
+    sizes: product.sizes?.length ? product.sizes : undefined,
+    colors: product.colors?.length
+      ? product.colors.map((c) => ({ name: c.name, hex: c.hex }))
+      : undefined,
+    variants: product.variants?.length
+      ? product.variants.map((v) => ({
+          sku: v.sku || undefined,
+          color: v.color || undefined,
+          size: v.size || undefined,
+          stock: v.stock,
+          price: v.price ?? undefined,
+          model3dUrl: v.model3dUrl || undefined,
+        }))
+      : undefined,
     availabilityStatus: product.stock > 0 ? "In Stock" : "Out of Stock",
     returnPolicy: "7-day return window",
     shippingInformation: "Standard delivery",
@@ -72,7 +101,26 @@ export async function getProducts({
   if (brand) dbQuery.brand = new RegExp(brand.replace(/[.*+?^${}()|[\]\\]/g, "\\$&"), "i");
 
   const documents = await Product.find(dbQuery).lean();
-  let products = documents.map((product) => toCatalogProduct(product));
+  const reviewStats = await Review.aggregate([
+    { $match: { product: { $in: documents.map((product) => product._id) } } },
+    { $group: { _id: "$product", average: { $avg: "$rating" }, count: { $sum: 1 } } },
+  ]) as Array<{ _id: mongoose.Types.ObjectId; average: number; count: number }>;
+  const statsByProduct = new Map(
+    reviewStats.map((stat) => [stat._id.toString(), stat]),
+  );
+  let products = documents.map((product) => {
+    const catalogProduct = toCatalogProduct({
+      ...product,
+      rating: 0,
+      numReviews: 0,
+    });
+    const stats = statsByProduct.get(product._id.toString());
+    if (stats) {
+      catalogProduct.rating = stats.average;
+      catalogProduct.numReviews = stats.count;
+    }
+    return catalogProduct;
+  });
   const rate = usdToInrRate ?? 1;
   const low = minPrice ? Number(minPrice) : undefined;
   const high = maxPrice ? Number(maxPrice) : undefined;
@@ -110,14 +158,23 @@ export async function getProductById(id: string | number) {
   const numericId = Number(id);
   const product = Number.isSafeInteger(numericId)
     ? await Product.findOne({ productId: numericId, isActive: true }).lean()
-    : null;
+    : typeof id === "string" && mongoose.isValidObjectId(id)
+      ? await Product.findOne({ _id: id, isActive: true }).lean()
+      : null;
   if (!product) return null;
 
   const reviews = await Review.find({ product: product._id })
     .sort({ createdAt: -1 })
     .populate("user", "name")
     .lean();
-  const mapped = toCatalogProduct(product);
+  const average = reviews.length
+    ? reviews.reduce((total, review) => total + review.rating, 0) / reviews.length
+    : 0;
+  const mapped = toCatalogProduct({
+    ...product,
+    rating: average,
+    numReviews: reviews.length,
+  });
   mapped.reviews = reviews.map((review) => ({
     rating: review.rating,
     comment: review.comment,

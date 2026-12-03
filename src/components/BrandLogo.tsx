@@ -44,10 +44,13 @@ export default function BrandLogo({
         />
       </svg>
       {!compact && (
-        <span
-          className={`text-[15px] font-extrabold tracking-[0.16em] ${inverse ? "text-white" : "text-[#3B1726]"}`}
-        >
-          SHOPNIX
+        <span className="flex flex-col gap-1">
+          <span className={`text-[15px] font-black leading-none tracking-[0.12em] ${inverse ? "text-white" : "text-[#3B1726]"}`}>
+            SHOP<span className="text-[#EC4899]">NIX</span>
+          </span>
+          <span className={`text-[8px] font-semibold leading-none tracking-[0.19em] ${inverse ? "text-white/65" : "text-[#8F7780]"}`}>
+            EVERYDAY MARKETPLACE
+          </span>
         </span>
       )}
     </Link>

@@ -1,7 +1,7 @@
 import { connectToDatabase } from "@/lib/mongodb";
 import Product from "@/models/Product";
+import Review from "@/models/Review";
 import mongoose from "mongoose";
-import type { SortOrder } from "mongoose";
 
 export async function listProducts(options: {
   search?: string;
@@ -24,24 +24,47 @@ export async function listProducts(options: {
   }
   const page = Math.max(1, options.page ?? 1);
   const limit = Math.min(50, Math.max(1, options.limit ?? 12));
-  const sort: Record<string, SortOrder> = options.sort === "price-asc"
-    ? { price: 1 }
-    : options.sort === "price-desc"
-      ? { price: -1 }
-      : options.sort === "newest"
-        ? { createdAt: -1 }
-        : { rating: -1 };
-  const [products, total] = await Promise.all([
-    Product.find(filter).sort(sort).skip((page - 1) * limit).limit(limit).lean(),
+  const [documents, total] = await Promise.all([
+    Product.find(filter).lean(),
     Product.countDocuments(filter),
   ]);
-  return { products, total, page, totalPages: Math.ceil(total / limit) };
+  const reviewStats = await Review.aggregate([
+    { $match: { product: { $in: documents.map((product) => product._id) } } },
+    { $group: { _id: "$product", average: { $avg: "$rating" }, count: { $sum: 1 } } },
+  ]) as Array<{ _id: mongoose.Types.ObjectId; average: number; count: number }>;
+  const statsByProduct = new Map(reviewStats.map((stat) => [stat._id.toString(), stat]));
+  const products = documents.map((product) => {
+    const stats = statsByProduct.get(product._id.toString());
+    return {
+      ...product,
+      rating: stats?.average ?? 0,
+      numReviews: stats?.count ?? 0,
+    };
+  });
+  if (options.sort === "price-asc") products.sort((a, b) => a.price - b.price);
+  else if (options.sort === "price-desc") products.sort((a, b) => b.price - a.price);
+  else if (options.sort === "newest") products.sort((a, b) => b.createdAt.getTime() - a.createdAt.getTime());
+  else products.sort((a, b) => b.rating - a.rating);
+  const paginated = products.slice((page - 1) * limit, page * limit);
+  return { products: paginated, total, page, totalPages: Math.ceil(total / limit) };
 }
 
 export async function findProduct(id: string) {
   await connectToDatabase();
   const productId = Number(id);
-  if (Number.isSafeInteger(productId)) return Product.findOne({ productId, isActive: true }).lean();
-  if (!mongoose.isValidObjectId(id)) return null;
-  return Product.findOne({ _id: id, isActive: true }).lean();
+  const product = Number.isSafeInteger(productId)
+    ? await Product.findOne({ productId, isActive: true }).lean()
+    : mongoose.isValidObjectId(id)
+      ? await Product.findOne({ _id: id, isActive: true }).lean()
+      : null;
+  if (!product) return null;
+  const [stats] = await Review.aggregate([
+    { $match: { product: product._id } },
+    { $group: { _id: "$product", average: { $avg: "$rating" }, count: { $sum: 1 } } },
+  ]) as Array<{ average: number; count: number }>;
+  return {
+    ...product,
+    rating: stats?.average ?? 0,
+    numReviews: stats?.count ?? 0,
+  };
 }

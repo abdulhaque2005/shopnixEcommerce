@@ -1,7 +1,7 @@
 import Image from "next/image";
 import Link from "next/link";
 import Icon from "@/components/Icon";
-import ProductCard from "@/components/ProductCard";
+import HomeCategoryExplorer from "@/components/HomeCategoryExplorer";
 import {
   getProductCategories,
   getProducts,
@@ -44,13 +44,6 @@ export default async function Home() {
     })
     .slice(0, 5);
   const heroProduct = featuredProducts[0];
-  const popularProducts = featuredProducts.slice(1);
-  const featuredCategories = categories.slice(0, 4).map((category) => ({
-    category,
-    product: products.find((product) => product.category === category.slug),
-    productCount: products.filter((product) => product.category === category.slug).length,
-  }));
-
   return (
     <main className="flex-1 bg-[#FFF8FB] text-[#3B1726]">
       <section className="px-4 pb-8 pt-6 sm:px-6 sm:pb-12 sm:pt-10">
@@ -71,13 +64,19 @@ export default async function Home() {
             <div className="mt-8 flex flex-wrap gap-3">
               <Link
                 href="/products"
-                className="inline-flex items-center gap-2 rounded-full bg-[#EC4899] px-6 py-3.5 text-sm font-semibold text-white shadow-lg shadow-[#EC4899]/20 transition hover:-translate-y-0.5 hover:bg-[#BE185D]"
+                className="group inline-flex min-h-12 items-center gap-2 rounded-full bg-gradient-to-r from-[#BE185D] to-[#EC4899] px-6 py-3.5 text-sm font-semibold text-white shadow-lg shadow-[#EC4899]/25 transition duration-200 hover:-translate-y-0.5 hover:shadow-xl hover:shadow-[#EC4899]/30 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#BE185D] focus-visible:ring-offset-2"
               >
-                {t("Shop all products")} <Icon name="arrow-right" size={17} />
+                {t("Shop all products")} <Icon name="arrow-right" size={17} className="transition-transform group-hover:translate-x-1" />
+              </Link>
+              <Link
+                href="/wardrobe"
+                className="inline-flex min-h-12 items-center gap-2 rounded-full border border-[#3B1726]/20 bg-[#1C1917] px-6 py-3.5 text-sm font-semibold text-white shadow-sm transition duration-200 hover:-translate-y-0.5 hover:bg-[#3B1726] hover:shadow-md focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#1C1917] focus-visible:ring-offset-2"
+              >
+                Interactive Wardrobe
               </Link>
               <Link
                 href="/categories"
-                className="rounded-full border border-[#FCE7F3] bg-[#FFFFFF] px-6 py-3.5 text-sm font-semibold text-[#3B1726] transition hover:border-[#EC4899]/40 hover:bg-[#fff]"
+                className="inline-flex min-h-12 items-center rounded-full border border-[#FBCFE8] bg-white px-6 py-3.5 text-sm font-semibold text-[#3B1726] shadow-sm transition duration-200 hover:-translate-y-0.5 hover:border-[#EC4899] hover:bg-[#FFF8FB] hover:shadow-md focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#EC4899] focus-visible:ring-offset-2"
               >
                 {t("Browse categories")}
               </Link>
@@ -139,80 +138,12 @@ export default async function Home() {
         </div>
       </section>
 
-      <section className="px-4 py-8 sm:px-6 sm:py-12">
-        <div className="mx-auto max-w-7xl">
-          <div className="mb-6 flex flex-wrap items-end justify-between gap-4">
-            <div>
-              <p className="mb-2 text-[11px] font-semibold uppercase tracking-[0.2em] text-[#EC4899]">{t("Top rated across the store")}</p>
-              <h2 className="text-3xl font-semibold tracking-tight sm:text-4xl">{t("Popular right now")}</h2>
-            </div>
-            <Link href="/products" className="inline-flex items-center gap-2 text-sm font-semibold text-[#BE185D] transition hover:text-[#3B1726]">
-              {t("View all products")} <Icon name="arrow-right" size={16} />
-            </Link>
-          </div>
-          {popularProducts.length > 0 ? (
-            <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
-              {popularProducts.map((product) => (
-                <ProductCard key={product.id} product={product} locale={locale} />
-              ))}
-            </div>
-          ) : (
-            <p role={loadError ? "alert" : undefined} className="rounded-2xl border border-[#FBCFE8]/50 bg-[#FFFFFF] p-6 text-sm text-[#7C5A67]">
-              {loadError ? t("We couldn’t load products right now. Please try again later.") : t("No products are available yet.")}
-            </p>
-          )}
-        </div>
-      </section>
-
-      <section className="px-4 pb-14 pt-6 sm:px-6 sm:pb-20">
-        <div className="mx-auto max-w-7xl rounded-3xl bg-[#3B1726] px-6 py-8 text-[#FFF1F6] sm:px-10 sm:py-10">
-          <div className="mb-6 flex flex-wrap items-end justify-between gap-4">
-            <div>
-              <p className="mb-2 text-[11px] font-semibold uppercase tracking-[0.2em] text-[#FBCFE8]">{t("Explore the marketplace")}</p>
-              <h2 className="text-2xl font-semibold sm:text-3xl">{t("Shop by category")}</h2>
-            </div>
-            <Link href="/categories" className="text-sm font-semibold text-white underline decoration-[#FBCFE8] underline-offset-4">
-              {t("Explore all categories")}
-            </Link>
-          </div>
-          {featuredCategories.length > 0 ? (
-            <div className="grid gap-3 sm:grid-cols-2 lg:grid-cols-4">
-              {featuredCategories.map(({ category, product, productCount }) => (
-                <Link
-                  key={category.slug}
-                  href={`/categories/${category.slug}`}
-                  className="group relative isolate min-h-48 overflow-hidden rounded-2xl border border-white/15 bg-[#6B2742]"
-                >
-                  {product && (
-                    <Image
-                      src={product.thumbnail}
-                      alt={category.name}
-                      fill
-                      sizes="(max-width: 640px) 100vw, (max-width: 1024px) 50vw, 25vw"
-                      className="object-cover transition-transform duration-500 ease-out group-hover:scale-[1.06] motion-reduce:transition-none"
-                    />
-                  )}
-                  <div className="absolute inset-0 bg-gradient-to-t from-[#4A1D30]/90 via-[#4A1D30]/25 to-transparent" />
-                  <div className="absolute inset-x-0 bottom-0 p-5 text-[#FFF1F6]">
-                    <p className="text-[11px] font-semibold uppercase tracking-[0.16em] text-[#FBCFE8]">
-                      {productCount} {t("products")}
-                    </p>
-                    <h3 className="mt-2 text-xl font-semibold">{category.name}</h3>
-                    <span className="mt-3 inline-flex items-center gap-2 text-sm font-medium">
-                      {t("Shop now")} <Icon name="arrow-right" size={16} className="transition group-hover:translate-x-1" />
-                    </span>
-                  </div>
-                </Link>
-              ))}
-            </div>
-          ) : (
-            <p role={loadError ? "alert" : undefined} className="rounded-2xl border border-white/15 bg-white/[0.06] p-5 text-sm text-white/75">
-              {loadError ? t("Categories are temporarily unavailable. Please try again soon.") : t("Categories will appear here shortly.")}
-            </p>
-          )}
-        </div>
-      </section>
-
+      <HomeCategoryExplorer
+        products={products}
+        categories={categories}
+        locale={locale}
+        loadError={loadError}
+      />
     </main>
   );
 }

@@ -1,5 +1,4 @@
 "use server"
-import DataTypes from "@/types/demoProduct";
 import { z } from "zod";
 
 const productSchema = z.object({
@@ -15,9 +14,6 @@ type productReturnType = {
 }
 
 export async function productsDemo(formData: FormData): Promise<productReturnType> {
-
-    const productData: DataTypes[] = []
-
     const res = productSchema.safeParse({
         name: formData.get("name"),
         price: formData.get("price")

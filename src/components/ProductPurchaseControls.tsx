@@ -87,16 +87,16 @@ export default function ProductPurchaseControls({
         type="button"
         disabled={!isAvailable || !hasHydrated}
         onClick={addToCart}
-        className="inline-flex h-12 flex-1 items-center justify-center gap-2 rounded-full bg-[#EC4899] px-7 text-sm font-semibold text-white transition hover:bg-[#BE185D] disabled:cursor-not-allowed disabled:opacity-50 sm:flex-none"
+        className="inline-flex h-12 min-w-40 flex-1 items-center justify-center gap-2 rounded-full bg-[#3B1726] px-6 text-sm font-semibold text-white shadow-md shadow-[#3B1726]/15 transition duration-200 hover:-translate-y-0.5 hover:bg-[#6B2742] hover:shadow-lg focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#3B1726] focus-visible:ring-offset-2 disabled:cursor-not-allowed disabled:opacity-50 disabled:hover:translate-y-0 sm:flex-none"
       >
-        <Icon name="bag" size={18} />
+        <Icon name={added ? "check" : "bag"} size={18} />
         {!isAvailable ? t("Out of stock") : added ? t("Added to bag") : t("Add to bag")}
       </button>
       <button
         type="button"
         disabled={!isAvailable || !authHydrated}
         onClick={buyNow}
-        className="h-12 rounded-full border border-[#EC4899] px-5 text-sm font-semibold text-[#BE185D] transition hover:bg-[#FFF1F6] disabled:cursor-not-allowed disabled:opacity-50"
+        className="inline-flex h-12 min-w-36 flex-1 items-center justify-center gap-2 rounded-full bg-gradient-to-r from-[#BE185D] to-[#EC4899] px-6 text-sm font-semibold text-white shadow-md shadow-[#EC4899]/25 transition duration-200 hover:-translate-y-0.5 hover:shadow-lg hover:shadow-[#EC4899]/30 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#BE185D] focus-visible:ring-offset-2 disabled:cursor-not-allowed disabled:opacity-50 disabled:hover:translate-y-0 sm:flex-none"
       >
         Buy now
       </button>

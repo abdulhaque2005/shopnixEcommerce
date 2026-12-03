@@ -13,6 +13,7 @@ import { signOut, useSession } from "next-auth/react";
 const navLinks = [
   { href: "/", label: "Home", hideOnMobile: false },
   { href: "/products", label: "Shop", hideOnMobile: false },
+  { href: "/wardrobe", label: "Wardrobe", hideOnMobile: false },
   { href: "/categories", label: "Categories", hideOnMobile: false },
   { href: "/contact", label: "Contact", hideOnMobile: true },
 ];
@@ -66,14 +67,18 @@ export default function Navigation() {
           <Link
             href="/cart"
             aria-label={`${t("Shopping bag")}${count > 0 ? `, ${count} ${t("items")}` : ""}`}
-            className={`relative grid h-9 w-9 shrink-0 place-items-center rounded-full transition hover:bg-[#FFF1F6] ${pathname.startsWith("/cart") ? "text-[#BE185D]" : "text-[#3B1726]"}`}
+            aria-current={pathname.startsWith("/cart") ? "page" : undefined}
+            className={`inline-flex h-10 shrink-0 items-center gap-2 rounded-full border px-3 transition duration-200 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#EC4899] focus-visible:ring-offset-2 ${pathname.startsWith("/cart") ? "border-[#FBCFE8] bg-[#FFF1F6] text-[#BE185D]" : "border-transparent bg-white text-[#3B1726] hover:border-[#FCE7F3] hover:bg-[#FFF8FB]"}`}
           >
-            <Icon name="bag" size={19} />
-            {count > 0 && (
-              <span className="absolute -right-1 -top-1 grid h-[18px] min-w-[18px] place-items-center rounded-full bg-[#EC4899] px-1 text-[10px] font-semibold text-white">
-                {count > 99 ? "99+" : count}
-              </span>
-            )}
+            <span className="relative grid h-6 w-6 place-items-center">
+              <Icon name="bag" size={19} />
+              {count > 0 && (
+                <span className="absolute -right-2 -top-1.5 grid h-[17px] min-w-[17px] place-items-center rounded-full bg-[#EC4899] px-1 text-[9px] font-bold text-white ring-2 ring-white">
+                  {count > 99 ? "99+" : count}
+                </span>
+              )}
+            </span>
+            <span className="hidden text-xs font-semibold lg:inline">{t("Bag")}</span>
           </Link>
           {status === "authenticated" && session?.user ? (
             <Link

@@ -36,8 +36,19 @@ export default function ProductCard({
             </span>
           )}
           <span className="absolute bottom-3 left-3 inline-flex items-center gap-1.5 rounded-full border border-white/80 bg-white/95 px-2.5 py-1.5 text-xs font-semibold text-[#3B1726] shadow-sm backdrop-blur">
-            <Icon name="star" size={13} className="text-[#EC4899]" filled />
+            <span className="inline-flex" aria-label={`${product.rating.toFixed(1)} out of 5 stars`}>
+              {[1, 2, 3, 4, 5].map((star) => (
+                <Icon
+                  key={star}
+                  name="star"
+                  size={12}
+                  className={star <= Math.round(product.rating) ? "text-[#EC4899]" : "text-[#D8C3CB]"}
+                  filled={star <= Math.round(product.rating)}
+                />
+              ))}
+            </span>
             {product.rating.toFixed(1)}
+            <span className="font-normal text-[#8F7780]">({product.numReviews})</span>
           </span>
         </div>
         <div className="flex flex-1 flex-col px-4 pb-4 pt-3">

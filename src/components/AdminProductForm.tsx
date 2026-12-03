@@ -40,6 +40,7 @@ export default function AdminProductForm({
       brand: initialValues?.brand || "",
       thumbnail: initialValues?.thumbnail || "",
       images: initialValues?.images || [],
+      model3dUrl: initialValues?.model3dUrl || "",
       isActive: initialValues?.isActive ?? true,
       isFeatured: initialValues?.isFeatured ?? false,
     },
@@ -80,6 +81,7 @@ export default function AdminProductForm({
       <label className="text-xs font-semibold text-[#7C5A67]">Category slug<input {...register("category")} className={fieldClass} /></label>
       <label className="text-xs font-semibold text-[#7C5A67]">Subcategory slug<input {...register("subCategory")} className={fieldClass} /></label>
       <label className="text-xs font-semibold text-[#7C5A67] sm:col-span-2">Main image URL<input {...register("thumbnail")} className={fieldClass} />{errors.thumbnail && <span role="alert" className="mt-1 block text-[#BE185D]">{errors.thumbnail.message}</span>}</label>
+      <label className="text-xs font-semibold text-[#7C5A67] sm:col-span-2">3D Model URL (.glb / .gltf)<input {...register("model3dUrl")} placeholder="/models/hoodie.glb" className={fieldClass} />{errors.model3dUrl && <span role="alert" className="mt-1 block text-[#BE185D]">{errors.model3dUrl.message}</span>}</label>
       <label className="text-xs font-semibold text-[#7C5A67] sm:col-span-2">Description<textarea {...register("description")} rows={4} className="mt-1.5 w-full rounded-xl border border-[#FCE7F3] p-3 text-sm text-[#3B1726] outline-none focus:border-[#EC4899]" />{errors.description && <span role="alert" className="mt-1 block text-[#BE185D]">{errors.description.message}</span>}</label>
       <label className="flex items-center gap-2 text-sm text-[#7C5A67]"><input type="checkbox" {...register("isActive")} className="accent-[#EC4899]" />Active</label>
       <label className="flex items-center gap-2 text-sm text-[#7C5A67]"><input type="checkbox" {...register("isFeatured")} className="accent-[#EC4899]" />Featured</label>

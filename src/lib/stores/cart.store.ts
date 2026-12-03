@@ -11,6 +11,7 @@ export type CartItem = {
   image: string;
   stock: number;
   quantity: number;
+  variant?: string;
 };
 
 type CartStore = {
@@ -19,8 +20,8 @@ type CartStore = {
   setHasHydrated: (value: boolean) => void;
   addItem: (item: Omit<CartItem, "quantity">, quantity?: number) => void;
   setItems: (items: CartItem[]) => void;
-  setQuantity: (productId: number, quantity: number) => void;
-  removeItem: (productId: number) => void;
+  setQuantity: (productId: number, quantity: number, variant?: string) => void;
+  removeItem: (productId: number, variant?: string) => void;
   clearCart: () => void;
 };
 
@@ -33,13 +34,17 @@ export const useCartStore = create<CartStore>()(
       setItems: (items) => set({ items }),
       addItem: (item, quantity = 1) =>
         set((state) => {
+          const targetVariant = item.variant ?? "";
           const currentItem = state.items.find(
-            (entry) => entry.productId === item.productId,
+            (entry) =>
+              entry.productId === item.productId &&
+              (entry.variant ?? "") === targetVariant,
           );
           if (currentItem) {
             return {
               items: state.items.map((entry) =>
-                entry.productId === item.productId
+                entry.productId === item.productId &&
+                (entry.variant ?? "") === targetVariant
                   ? {
                       ...entry,
                       quantity: Math.min(entry.quantity + quantity, entry.stock),
@@ -52,21 +57,32 @@ export const useCartStore = create<CartStore>()(
           return {
             items: [
               ...state.items,
-              { ...item, quantity: Math.min(Math.max(quantity, 1), item.stock) },
+              {
+                ...item,
+                variant: targetVariant || undefined,
+                quantity: Math.min(Math.max(quantity, 1), item.stock),
+              },
             ],
           };
         }),
-      setQuantity: (productId, quantity) =>
+      setQuantity: (productId, quantity, variant) =>
         set((state) => ({
           items: state.items.map((item) =>
-            item.productId === productId
+            item.productId === productId &&
+            (variant === undefined || (item.variant ?? "") === variant)
               ? { ...item, quantity: Math.min(Math.max(1, quantity), item.stock) }
               : item,
           ),
         })),
-      removeItem: (productId) =>
+      removeItem: (productId, variant) =>
         set((state) => ({
-          items: state.items.filter((item) => item.productId !== productId),
+          items: state.items.filter(
+            (item) =>
+              !(
+                item.productId === productId &&
+                (variant === undefined || (item.variant ?? "") === variant)
+              ),
+          ),
         })),
       clearCart: () => set({ items: [] }),
     }),

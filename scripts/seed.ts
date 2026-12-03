@@ -1,9 +1,12 @@
 import { hash } from "bcryptjs";
 import mongoose from "mongoose";
-import { loadEnvConfig } from "@next/env";
+import { createRequire } from "node:module";
 import { connectToDatabase } from "../src/lib/mongodb.js";
 import Product from "../src/models/Product.js";
 import User from "../src/models/User.js";
+
+const require = createRequire(import.meta.url);
+const { loadEnvConfig } = require("@next/env") as typeof import("@next/env");
 
 type SourceProduct = {
   id: number;
@@ -12,7 +15,6 @@ type SourceProduct = {
   category: string;
   price: number;
   discountPercentage: number;
-  rating: number;
   stock: number;
   brand?: string;
   thumbnail: string;
@@ -47,7 +49,6 @@ async function seed() {
           brand: product.brand || "",
           thumbnail: product.thumbnail,
           images: product.images,
-          rating: product.rating,
           isActive: true,
         },
       },

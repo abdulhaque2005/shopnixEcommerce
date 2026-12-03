@@ -12,6 +12,32 @@ export const productInputSchema = z.object({
   brand: z.string().trim().max(100).default(""),
   thumbnail: z.url(),
   images: z.array(z.url()).max(12).default([]),
+  model3dUrl: z.string().trim().max(500).optional().default(""),
+  sizes: z.array(z.string().trim().max(30)).max(20).optional().default([]),
+  colors: z
+    .array(
+      z.object({
+        name: z.string().trim().min(1).max(60),
+        hex: z.string().trim().min(4).max(20),
+      }),
+    )
+    .max(20)
+    .optional()
+    .default([]),
+  variants: z
+    .array(
+      z.object({
+        sku: z.string().trim().max(60).optional().default(""),
+        color: z.string().trim().max(60).optional().default(""),
+        size: z.string().trim().max(30).optional().default(""),
+        stock: z.number().int().min(0),
+        price: z.number().finite().min(0).optional(),
+        model3dUrl: z.string().trim().max(500).optional().default(""),
+      }),
+    )
+    .max(100)
+    .optional()
+    .default([]),
   isActive: z.boolean().default(true),
   isFeatured: z.boolean().default(false),
 });

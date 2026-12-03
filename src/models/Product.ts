@@ -14,6 +14,30 @@ const productSchema = new Schema(
     brand: { type: String, default: "" },
     thumbnail: { type: String, required: true },
     images: { type: [String], default: [] },
+    model3dUrl: { type: String, default: "" },
+    sizes: { type: [String], default: [] },
+    colors: {
+      type: [
+        {
+          name: { type: String, required: true },
+          hex: { type: String, required: true },
+        },
+      ],
+      default: [],
+    },
+    variants: {
+      type: [
+        {
+          sku: { type: String, default: "" },
+          color: { type: String, default: "" },
+          size: { type: String, default: "" },
+          stock: { type: Number, required: true, min: 0 },
+          price: { type: Number, min: 0 },
+          model3dUrl: { type: String, default: "" },
+        },
+      ],
+      default: [],
+    },
     rating: { type: Number, default: 0, min: 0, max: 5 },
     numReviews: { type: Number, default: 0, min: 0 },
     isActive: { type: Boolean, default: true, index: true },
