@@ -153,103 +153,137 @@ export default async function ProductsPage({
   );
   return (
       <main className="min-h-[70vh] flex-1 bg-[#FFF8FB] text-[#3B1726]">
-        <section className="px-4 py-9 sm:px-6 sm:py-12">
+        <section className="px-4 py-5 sm:px-6 sm:py-7">
           <div className="mx-auto max-w-7xl">
-            <div className="mb-8 flex flex-wrap items-end justify-between gap-5">
-              <div>
-                <p className="mb-2 text-[11px] font-semibold uppercase tracking-[0.2em] text-[#EC4899]">{t("The Shopnix marketplace")}</p>
-                <h1 className="text-4xl font-semibold tracking-tight sm:text-5xl">
+            <div className="mb-5 flex flex-wrap items-center justify-between gap-3">
+              <div className="flex flex-wrap items-baseline gap-x-4 gap-y-1">
+                <h1 className="text-2xl font-semibold tracking-tight sm:text-3xl">
                   {params.category
                     ? categories.find((category) => category.slug === params.category)?.name ?? t("All products")
                     : t("Shop all products")}
                 </h1>
-                <p className="mt-3 max-w-xl text-sm leading-6 text-[#7C5A67] sm:text-base">
+                <p className="text-xs text-[#7C5A67] sm:text-sm">
                   {t("Explore products across every department, all in one place.")}
                 </p>
               </div>
-              <span className="rounded-full border border-[#FBCFE8]/70 bg-[#FFFFFF] px-4 py-2 text-sm text-[#7C5A67]">
+              <span className="rounded-full border border-[#FBCFE8]/70 bg-[#FFFFFF] px-3.5 py-1.5 text-xs font-semibold text-[#7C5A67]">
                 {result.total} {t(result.total === 1 ? "product" : "products")}
               </span>
             </div>
 
-            <div className="grid gap-7 lg:grid-cols-[240px_1fr]">
-              <aside className="h-fit rounded-2xl border border-[#FBCFE8]/60 bg-[#FFFFFF] p-5">
-                <div className="mb-5 flex items-center gap-2">
-                  <Icon name="search" size={17} className="text-[#EC4899]" />
-                  <h2 className="font-semibold">{t("Refine your edit")}</h2>
-                </div>
-                <form action="/products" method="get" className="space-y-5">
+            <div className="space-y-4">
+              <section
+                aria-label={t("Refine your edit")}
+                className="rounded-2xl border border-[#FBCFE8]/60 bg-[#FFFFFF] p-3 shadow-xs sm:p-4"
+              >
+                <form
+                  action="/products"
+                  method="get"
+                  className="grid items-end gap-3 sm:grid-cols-2 lg:grid-cols-[1.4fr_1fr_1fr_1fr_auto_auto]"
+                >
                   <div>
-                    <label htmlFor="catalog-search" className="mb-1.5 block text-xs font-semibold uppercase tracking-wider text-[#7C5A67]">{t("Search")}</label>
+                    <label
+                      htmlFor="catalog-search"
+                      className="mb-1.5 flex items-center gap-1.5 text-[11px] font-semibold uppercase tracking-wider text-[#7C5A67]"
+                    >
+                      <Icon name="search" size={13} className="text-[#EC4899]" />
+                      {t("Search")}
+                    </label>
                     <input
                       id="catalog-search"
                       type="search"
                       name="q"
                       defaultValue={params.q}
                       placeholder={t("What are you looking for?")}
-                      className="h-11 w-full rounded-xl border border-[#FBCFE8]/80 bg-white px-3 text-sm text-[#3B1726] outline-none transition placeholder:text-[#A68A94] focus:border-[#EC4899] focus:ring-2 focus:ring-[#EC4899]/15"
+                      className="h-10 w-full rounded-xl border border-[#FBCFE8]/80 bg-white px-3 text-sm text-[#3B1726] outline-none transition placeholder:text-[#A68A94] focus:border-[#EC4899] focus:ring-2 focus:ring-[#EC4899]/15"
                     />
                   </div>
                   <div>
-                    <label htmlFor="category" className="mb-1.5 block text-xs font-semibold uppercase tracking-wider text-[#7C5A67]">{t("Category")}</label>
+                    <label
+                      htmlFor="category"
+                      className="mb-1.5 block text-[11px] font-semibold uppercase tracking-wider text-[#7C5A67]"
+                    >
+                      {t("Category")}
+                    </label>
                     <select
                       id="category"
                       name="category"
                       defaultValue={params.category}
-                      className="h-11 w-full rounded-xl border border-[#FBCFE8]/80 bg-white px-3 text-sm text-[#3B1726] outline-none focus:border-[#EC4899] focus:ring-2 focus:ring-[#EC4899]/15"
+                      className="h-10 w-full rounded-xl border border-[#FBCFE8]/80 bg-white px-3 text-sm text-[#3B1726] outline-none focus:border-[#EC4899] focus:ring-2 focus:ring-[#EC4899]/15"
                     >
                       <option value="">{t("All categories")}</option>
                       {categories.map((category) => (
-                        <option key={category.slug} value={category.slug}>{category.name}</option>
+                        <option key={category.slug} value={category.slug}>
+                          {category.name}
+                        </option>
                       ))}
                     </select>
                   </div>
                   <div>
-                    <label htmlFor="brand" className="mb-1.5 block text-xs font-semibold uppercase tracking-wider text-[#7C5A67]">{t("Brand")}</label>
+                    <label
+                      htmlFor="brand"
+                      className="mb-1.5 block text-[11px] font-semibold uppercase tracking-wider text-[#7C5A67]"
+                    >
+                      {t("Brand")}
+                    </label>
                     <select
                       id="brand"
                       name="brand"
                       defaultValue={params.brand}
-                      className="h-11 w-full rounded-xl border border-[#FBCFE8]/80 bg-white px-3 text-sm text-[#3B1726] outline-none focus:border-[#EC4899] focus:ring-2 focus:ring-[#EC4899]/15"
+                      className="h-10 w-full rounded-xl border border-[#FBCFE8]/80 bg-white px-3 text-sm text-[#3B1726] outline-none focus:border-[#EC4899] focus:ring-2 focus:ring-[#EC4899]/15"
                     >
                       <option value="">{t("All brands")}</option>
                       {params.brand && !brands.includes(params.brand) && (
                         <option value={params.brand}>{params.brand}</option>
                       )}
                       {brands.map((brand) => (
-                        <option key={brand} value={brand}>{brand}</option>
+                        <option key={brand} value={brand}>
+                          {brand}
+                        </option>
                       ))}
                     </select>
                   </div>
-                  <fieldset>
-                    <legend className="mb-1.5 text-xs font-semibold uppercase tracking-wider text-[#7C5A67]">{t("Price range")}</legend>
-                    <label className="sr-only" htmlFor="price-range">{t("Choose a price range")}</label>
+                  <div>
+                    <label
+                      htmlFor="price-range"
+                      className="mb-1.5 block text-[11px] font-semibold uppercase tracking-wider text-[#7C5A67]"
+                    >
+                      {t("Price range")}
+                    </label>
                     <select
                       id="price-range"
                       name="priceRange"
                       defaultValue={selectedPriceRange}
-                      className="h-11 w-full rounded-xl border border-[#FBCFE8]/80 bg-white px-3 text-sm text-[#3B1726] outline-none focus:border-[#EC4899] focus:ring-2 focus:ring-[#EC4899]/15"
+                      className="h-10 w-full rounded-xl border border-[#FBCFE8]/80 bg-white px-3 text-sm text-[#3B1726] outline-none focus:border-[#EC4899] focus:ring-2 focus:ring-[#EC4899]/15"
                     >
                       <option value="">{t("Any price")}</option>
                       {priceRanges.map((range) => (
-                        <option key={range.value} value={range.value}>{t(range.label)}</option>
+                        <option key={range.value} value={range.value}>
+                          {t(range.label)}
+                        </option>
                       ))}
                       {selectedPriceRange === "custom" && (
                         <option value="custom">{t("Custom range")}</option>
                       )}
                     </select>
-                  </fieldset>
+                  </div>
                   <input type="hidden" name="minPrice" value={params.minPrice} />
                   <input type="hidden" name="maxPrice" value={params.maxPrice} />
                   <input type="hidden" name="sort" value={params.sort} />
-                  <button type="submit" className="h-11 w-full rounded-full bg-[#3B1726] text-sm font-semibold text-white transition hover:bg-[#6B2742]">
+                  <button
+                    type="submit"
+                    className="h-10 rounded-full bg-[#3B1726] px-5 text-xs font-semibold text-white transition hover:bg-[#6B2742]"
+                  >
                     {t("Apply filters")}
                   </button>
-                  <Link href="/products" className="block text-center text-xs font-medium text-[#BE185D] underline decoration-[#FBCFE8] underline-offset-4">
+                  <Link
+                    href="/products"
+                    className="inline-flex h-10 items-center justify-center rounded-full border border-[#FBCFE8] px-4 text-xs font-medium text-[#BE185D] transition hover:bg-[#FFF1F6]"
+                  >
                     {t("Clear all filters")}
                   </Link>
                 </form>
-              </aside>
+              </section>
 
               <div>
                 <div className="mb-5 flex flex-wrap items-center justify-between gap-3 border-b border-[#FBCFE8]/70 pb-4">

@@ -15,7 +15,7 @@ export default function ProductDetailStudio({
   );
 
   return (
-    <div className="grid gap-6 md:grid-cols-[0.95fr_1.15fr] md:items-stretch md:gap-8 lg:gap-10">
+    <div className="grid gap-5 md:grid-cols-[0.95fr_1.15fr] md:items-stretch md:gap-6 lg:gap-8">
       <div className="order-2 flex h-full w-full flex-col md:order-1">
         <ProductInfoPanel
           product={product}

@@ -1,20 +1,9 @@
 import Link from "next/link";
 import WardrobeExperience from "@/components/WardrobeExperience";
 import { getProducts, type CatalogProduct } from "@/lib/catalog";
+import { isWardrobeProduct } from "@/lib/catalog-types";
 
 export const dynamic = "force-dynamic";
-
-const APPAREL_CATEGORIES = new Set([
-  "mens-shirts",
-  "womens-dresses",
-  "tops",
-  "mens-shoes",
-  "womens-shoes",
-  "womens-bags",
-  "mens-watches",
-  "womens-watches",
-  "sunglasses",
-]);
 
 export default async function WardrobePage() {
   let products: CatalogProduct[] = [];
@@ -22,9 +11,7 @@ export default async function WardrobePage() {
 
   try {
     const result = await getProducts({ pageSize: 0, sort: "rating" });
-    const apparel = result.products.filter((p) =>
-      APPAREL_CATEGORIES.has(p.category.toLowerCase()),
-    );
+    const apparel = result.products.filter(isWardrobeProduct);
     products = (apparel.length >= 4 ? apparel : result.products).slice(0, 16);
   } catch (error) {
     console.error("Could not load wardrobe products:", error);

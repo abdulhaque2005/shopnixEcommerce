@@ -154,7 +154,7 @@ export default function ProductInfoPanel({
   return (
     <div
       className={`flex h-full flex-col justify-between rounded-[1.75rem] border border-[#E5E2DC] bg-white shadow-sm ${
-        compact ? "p-6 sm:p-7" : "p-6 sm:p-8"
+        compact ? "p-5 sm:p-6" : "p-5 sm:p-6"
       }`}
     >
       <div>

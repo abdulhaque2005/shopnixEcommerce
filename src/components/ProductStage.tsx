@@ -136,13 +136,13 @@ export default function ProductStage({
           }}
         />
       ) : (
-        <div className="flex w-full flex-1 flex-col gap-3">
+        <div className="flex w-full flex-1 flex-col gap-2">
           <div
             onPointerDown={handlePointerDown}
             onPointerMove={handlePointerMove}
             onPointerUp={handlePointerUpOrLeave}
             onPointerLeave={handlePointerUpOrLeave}
-            className="group relative aspect-[4/4.2] min-h-[380px] w-full flex-1 cursor-grab overflow-hidden rounded-[2rem] border border-[#E7E5E0] bg-[radial-gradient(circle_at_center,#FFFFFF_0%,#F5F4F0_68%,#ECEAE4_100%)] shadow-[0_20px_50px_-24px_rgba(28,25,23,0.14)] active:cursor-grabbing sm:min-h-[480px]"
+            className="group relative aspect-[4/3.8] min-h-[340px] w-full flex-1 cursor-grab overflow-hidden rounded-[1.75rem] border border-[#E7E5E0] bg-[radial-gradient(circle_at_center,#FFFFFF_0%,#F5F4F0_68%,#ECEAE4_100%)] shadow-[0_20px_50px_-24px_rgba(28,25,23,0.14)] active:cursor-grabbing sm:min-h-[410px]"
           >
             {/* Subtle top studio suspension cord */}
             <div
@@ -232,13 +232,13 @@ export default function ProductStage({
                 loading="eager"
                 draggable={false}
                 sizes="(max-width: 640px) 100vw, 55vw"
-                className="select-none object-contain p-6"
+                className="select-none object-contain p-2 sm:p-4"
               />
             </div>
 
             {/* Bottom Angle Pill Switcher + Auto Spin */}
             {images.length > 1 && (
-              <div className="absolute bottom-4 left-1/2 z-10 flex -translate-x-1/2 items-center gap-1 rounded-full border border-[#E5E2DC] bg-white/95 p-1 shadow-sm backdrop-blur-sm">
+              <div className="absolute bottom-4 left-1/2 z-10 flex max-w-[92%] -translate-x-1/2 items-center gap-1 overflow-x-auto rounded-full border border-[#E5E2DC] bg-white/95 p-1 shadow-sm backdrop-blur-sm [scrollbar-width:none] [&::-webkit-scrollbar]:hidden">
                 {images.slice(0, 4).map((image, idx) => (
                   <button
                     key={`${image}-pill-${idx}`}
@@ -248,7 +248,7 @@ export default function ProductStage({
                       setSelectedImage(image);
                       setZoomScale(1);
                     }}
-                    className={`rounded-full px-3 py-1 text-[11px] font-medium transition ${
+                    className={`whitespace-nowrap rounded-full px-3.5 py-1.5 text-[11px] font-medium transition ${
                       effectiveIndex === idx && !autoSpin
                         ? "bg-[#1C1917] text-white"
                         : "text-[#57534E] hover:bg-[#F5F4F0] hover:text-[#1C1917]"
@@ -259,13 +259,13 @@ export default function ProductStage({
                 ))}
                 <span
                   aria-hidden="true"
-                  className="mx-0.5 h-3.5 w-px bg-[#E5E2DC]"
+                  className="mx-0.5 h-3.5 w-px shrink-0 bg-[#E5E2DC]"
                 />
                 <button
                   type="button"
                   aria-pressed={autoSpin}
                   onClick={() => setAutoSpin((prev) => !prev)}
-                  className={`rounded-full px-3 py-1 text-[11px] font-medium transition ${
+                  className={`whitespace-nowrap rounded-full px-3.5 py-1.5 text-[11px] font-medium transition ${
                     autoSpin
                       ? "bg-[#EC4899] text-white"
                       : "text-[#57534E] hover:bg-[#F5F4F0] hover:text-[#1C1917]"
@@ -278,7 +278,7 @@ export default function ProductStage({
           </div>
 
           {images.length > 1 && (
-            <div className="flex flex-row items-center gap-2.5 overflow-x-auto pb-1 [scrollbar-width:none] [&::-webkit-scrollbar]:hidden">
+            <div className="grid grid-cols-4 gap-2.5 sm:grid-cols-5">
               {images.map((image, index) => (
                 <button
                   key={`${image}-${index}`}
@@ -290,7 +290,7 @@ export default function ProductStage({
                     setSelectedImage(image);
                     setZoomScale(1);
                   }}
-                  className={`relative h-16 w-16 shrink-0 overflow-hidden rounded-xl border bg-[#F5F4F0] transition sm:h-[72px] sm:w-[72px] ${
+                  className={`relative aspect-square w-full overflow-hidden rounded-2xl border bg-[#F5F4F0] transition ${
                     effectiveImage === image
                       ? "border-[#1C1917] ring-2 ring-[#1C1917]/20"
                       : "border-[#E5E2DC] hover:border-[#78716C]"
@@ -301,8 +301,8 @@ export default function ProductStage({
                     alt={`${product.title} view ${index + 1}`}
                     fill
                     loading={index === 0 ? "eager" : "lazy"}
-                    sizes="72px"
-                    className="object-cover"
+                    sizes="(max-width: 640px) 25vw, 120px"
+                    className="object-contain p-1.5"
                   />
                 </button>
               ))}

@@ -9,6 +9,7 @@ import {
   getProducts,
   type CatalogProduct,
 } from "@/lib/catalog";
+import { isWardrobeProduct } from "@/lib/catalog-types";
 import { translate } from "@/lib/i18n";
 import { getRequestLocale } from "@/lib/server-locale";
 
@@ -92,12 +93,14 @@ export default async function ProductDetailPage({
             <span aria-current="page" className="max-w-[200px] truncate font-medium text-[#1C1917]">{product.title}</span>
           </nav>
 
-          <Link
-            href="/wardrobe"
-            className="inline-flex items-center gap-1.5 rounded-full border border-[#E5E2DC] bg-white px-4 py-1.5 text-xs font-semibold text-[#1C1917] transition hover:border-[#1C1917]"
-          >
-            Open Wardrobe Rail
-          </Link>
+          {isWardrobeProduct(product) && (
+            <Link
+              href="/wardrobe"
+              className="inline-flex items-center gap-1.5 rounded-full border border-[#E5E2DC] bg-white px-4 py-1.5 text-xs font-semibold text-[#1C1917] transition hover:border-[#1C1917]"
+            >
+              Open Wardrobe Rail
+            </Link>
+          )}
         </div>
 
         <ProductDetailStudio product={product} />
