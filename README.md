@@ -6,7 +6,7 @@
 
 <p align="center">
   A polished pink-and-white storefront with a MongoDB-powered catalog, secure accounts,
-  cash-on-delivery checkout, order tracking, and admin tools.
+  checkout with Cash on Delivery and demo UPI/card choices, order tracking, and admin tools.
 </p>
 
 <p align="center">
@@ -24,7 +24,7 @@ Shopnix is a full-stack e-commerce application built with the Next.js App Router
 - **Storefront:** Product catalog, categories, product details, search, sorting, and responsive layouts.
 - **Accounts:** Email/password registration and sign-in with bcrypt password hashing; optional Google sign-in.
 - **Cart:** Guest cart support, account cart persistence, and cart merging after sign-in.
-- **Checkout:** Server-validated delivery details, optional browser geolocation, and Cash on Delivery.
+- **Checkout:** Server-validated delivery details, optional browser geolocation, Cash on Delivery, and demo-only UPI/card selections.
 - **Orders:** Order history, detail and confirmation pages, status timelines, and permitted cancellation or return requests.
 - **Inventory:** Prices and stock are checked against MongoDB when orders are placed. Stock updates and order placement use MongoDB transactions.
 - **Reviews:** Only customers with a delivered order can submit a product review. Reviewers can manage their own reviews.
@@ -147,7 +147,7 @@ Stock is deducted during order placement and restored on cancellation, rejection
 | `/api/products` | Read the catalog; product mutations require an admin |
 | `/api/products/[id]` | Read or manage an individual product |
 | `/api/cart` | Read and update the signed-in user's cart |
-| `/api/orders` | Read the user's orders and place a COD order |
+| `/api/orders` | Read the user's orders and place a COD or demo UPI/card order |
 | `/api/orders/[id]` | Read an owned order or request an allowed status change |
 | `/api/products/[id]/reviews` | Read reviews or submit a verified-purchase review |
 | `/api/reviews/[id]` | Update or delete the signed-in user's review |
@@ -157,7 +157,7 @@ Protected endpoints verify the server-side Auth.js session and current database 
 
 ## Payment and delivery notes
 
-- Checkout currently supports **Cash on Delivery only**. No card details are collected and no payment gateway is integrated.
+- UPI and card selections are demo-only: the form does not request a UPI PIN, OTP, full card number, or CVV. Demo identifiers stay in the browser and are not sent to the server or saved. No real payment is processed and no payment gateway is integrated.
 - The browser can request the shopper's coordinates after permission is granted. The delivery address must still be entered manually; Shopnix does not currently reverse-geocode coordinates into an address.
 
 ## Project layout
