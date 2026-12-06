@@ -18,16 +18,8 @@ export default function StoreFooter({ locale }: { locale: Locale }) {
         </nav>
         <p className="text-xs">© {new Date().getFullYear()} Shopnix. {t("All rights reserved.")}</p>
       </div>
-      <div className="mx-auto mt-5 flex max-w-7xl flex-wrap items-center justify-between gap-2 border-t border-[#FBCFE8]/40 pt-4 text-[11px]">
+      <div className="mx-auto mt-5 max-w-7xl border-t border-[#FBCFE8]/40 pt-4 text-[11px]">
         <p>{t("Prices are converted to Indian rupees using a daily reference exchange rate.")}</p>
-        <a
-          href="https://www.exchangerate-api.com"
-          target="_blank"
-          rel="noreferrer"
-          className="font-medium underline underline-offset-2 hover:text-[#BE185D]"
-        >
-          Exchange rates by ExchangeRate-API
-        </a>
       </div>
     </footer>
   );

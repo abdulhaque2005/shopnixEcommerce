@@ -1,7 +1,7 @@
-import Image from "next/image";
 import Link from "next/link";
 import Icon from "@/components/Icon";
 import HomeCategoryExplorer from "@/components/HomeCategoryExplorer";
+import HomeFeaturedCarousel from "@/components/HomeFeaturedCarousel";
 import {
   getProductCategories,
   getProducts,
@@ -43,7 +43,6 @@ export default async function Home() {
       return true;
     })
     .slice(0, 5);
-  const heroProduct = featuredProducts[0];
   return (
     <main className="flex-1 bg-[#FFF8FB] text-[#3B1726]">
       <section className="px-4 pb-8 pt-6 sm:px-6 sm:pb-12 sm:pt-10">
@@ -94,34 +93,8 @@ export default async function Home() {
           </div>
 
           <div className="relative mx-auto w-full max-w-[500px]">
-            {heroProduct ? (
-              <div className="relative aspect-[4/4.2] overflow-hidden rounded-[1.6rem] bg-[#FFF1F6]">
-                <Image
-                  src={heroProduct.thumbnail}
-                  alt={heroProduct.title}
-                  fill
-                  loading="eager"
-                  sizes="(max-width: 768px) 100vw, 45vw"
-                  className="object-cover"
-                />
-                <div className="absolute inset-0 bg-gradient-to-t from-[#4A1D30]/65 via-transparent to-transparent" />
-                <div className="absolute inset-x-0 bottom-0 flex items-end justify-between gap-4 p-5 text-white sm:p-7">
-                  <div>
-                    <p className="text-[11px] font-semibold uppercase tracking-[0.18em] text-white/75">
-                      {t("A top-rated find")}
-                    </p>
-                    <h2 className="mt-2 max-w-xs text-xl font-semibold sm:text-2xl">{heroProduct.title}</h2>
-                    <p className="mt-1 text-sm text-white/80">{heroProduct.brand}</p>
-                  </div>
-                  <Link
-                    href={`/products/${heroProduct.id}`}
-                    aria-label={`View ${heroProduct.title}`}
-                    className="grid h-11 w-11 shrink-0 place-items-center rounded-full bg-[#FFFFFF] text-[#3B1726] transition hover:bg-[#FBCFE8]"
-                  >
-                    <Icon name="arrow-right" size={19} />
-                  </Link>
-                </div>
-              </div>
+            {featuredProducts.length > 0 ? (
+              <HomeFeaturedCarousel products={featuredProducts} locale={locale} />
             ) : (
               <div className="grid aspect-[4/4.2] place-items-center rounded-[1.6rem] bg-[#FFF1F6] px-8 text-center">
                 <p className="max-w-sm text-sm leading-6 text-[#7C5A67]">
