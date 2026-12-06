@@ -1,12 +1,20 @@
 import { z } from "zod";
 import { requireUser } from "@/lib/auth-helpers";
-import { getUserCart, mergeUserCart, saveUserCart } from "@/lib/services/cart.service";
+import {
+  CartServiceError,
+  getUserCart,
+  mergeUserCart,
+  saveUserCart,
+} from "@/lib/services/cart.service";
 
 const cartSchema = z.object({
   items: z.array(z.object({
     productId: z.number().int().positive(),
     quantity: z.number().int().positive().max(99),
     variant: z.string().trim().max(120).optional(),
+    variantSku: z.string().trim().max(120).optional(),
+    selectedColor: z.string().trim().max(80).optional(),
+    selectedSize: z.string().trim().max(60).optional(),
   })).max(100),
 });
 
@@ -30,10 +38,17 @@ async function updateCart(request: Request, merge: boolean) {
   if (!parsed.success) {
     return Response.json({ message: "Invalid cart data.", errors: parsed.error.flatten().fieldErrors }, { status: 400 });
   }
-  const items = merge
-    ? await mergeUserCart(user.id, parsed.data.items)
-    : await saveUserCart(user.id, parsed.data.items);
-  return Response.json({ items });
+  try {
+    const items = merge
+      ? await mergeUserCart(user.id, parsed.data.items)
+      : await saveUserCart(user.id, parsed.data.items);
+    return Response.json({ items });
+  } catch (error) {
+    if (error instanceof CartServiceError) {
+      return Response.json({ message: error.message }, { status: error.status });
+    }
+    throw error;
+  }
 }
 
 export async function PUT(request: Request) {

@@ -35,7 +35,16 @@ export default function StoreHydration() {
     const userId = session?.user?.id;
     if (status !== "authenticated" || !userId || !cartHydrated) return;
 
-    const snapshot = JSON.stringify(items.map(({ productId, quantity }) => ({ productId, quantity })));
+    const snapshot = JSON.stringify(
+      items.map(({ productId, quantity, variant, variantSku, selectedColor, selectedSize }) => ({
+        productId,
+        quantity,
+        variant,
+        variantSku,
+        selectedColor,
+        selectedSize,
+      })),
+    );
     if (requestInFlight.current || (lastSyncedUser.current === userId && snapshot === syncedSnapshot.current)) return;
     const merging = lastSyncedUser.current !== userId;
     lastSyncedUser.current = userId;
@@ -44,7 +53,14 @@ export default function StoreHydration() {
       method: merging ? "PUT" : "PATCH",
       headers: { "Content-Type": "application/json" },
       body: JSON.stringify({
-        items: items.map(({ productId, quantity }) => ({ productId, quantity })),
+        items: items.map(({ productId, quantity, variant, variantSku, selectedColor, selectedSize }) => ({
+          productId,
+          quantity,
+          variant,
+          variantSku,
+          selectedColor,
+          selectedSize,
+        })),
       }),
     })
       .then(async (response) => {
@@ -53,7 +69,16 @@ export default function StoreHydration() {
           throw new Error(result.message || "Could not synchronize the cart.");
         }
         setItems(result.items);
-        syncedSnapshot.current = JSON.stringify(result.items.map(({ productId, quantity }) => ({ productId, quantity })));
+        syncedSnapshot.current = JSON.stringify(
+          result.items.map(({ productId, quantity, variant, variantSku, selectedColor, selectedSize }) => ({
+            productId,
+            quantity,
+            variant,
+            variantSku,
+            selectedColor,
+            selectedSize,
+          })),
+        );
       })
       .catch((error: unknown) => {
         lastSyncedUser.current = "";
