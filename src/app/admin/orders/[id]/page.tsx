@@ -6,6 +6,7 @@ import OrderStatusActions from "@/components/OrderStatusActions";
 import { connectToDatabase } from "@/lib/mongodb";
 import Order from "@/models/Order";
 import type { OrderStatus } from "@/lib/order-status";
+import { getPaymentMethodDisplay } from "@/lib/payment-methods";
 
 export const dynamic = "force-dynamic";
 
@@ -43,9 +44,12 @@ export default async function AdminOrderDetailsPage({ params }: { params: Promis
           <p className="mt-3 text-sm">{customer.name}</p><p className="text-sm text-[#7C5A67]">{customer.email}</p>
           <div className="mt-4 border-t border-[#FCE7F3] pt-4 text-sm leading-6 text-[#7C5A67]">
             <p>{shippingAddress.name}</p><p>{shippingAddress.phone}</p><p>{shippingAddress.line1}</p>
+            {shippingAddress.locality && <p>{shippingAddress.locality}</p>}
             <p>{shippingAddress.city}, {shippingAddress.state} {shippingAddress.postalCode}</p>
           </div>
-          <p className="mt-4 text-xs text-[#7C5A67]">Payment: Cash on delivery</p>
+          <p className="mt-4 text-xs text-[#7C5A67]">
+            Payment: {getPaymentMethodDisplay(order.paymentMethod)}
+          </p>
         </section>
       </div>
       <section className="mt-6 rounded-2xl border border-[#FCE7F3] bg-white p-5">

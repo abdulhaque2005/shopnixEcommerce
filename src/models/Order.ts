@@ -1,4 +1,5 @@
 import mongoose, { Schema, type InferSchemaType } from "mongoose";
+import { PAYMENT_METHODS } from "@/lib/payment-methods";
 
 export const ORDER_STATUSES = [
   "PENDING", "CONFIRMED", "SHIPPED", "DELIVERED", "CANCELLED",
@@ -16,6 +17,7 @@ const orderSchema = new Schema(
       image: { type: String, required: true },
       price: { type: Number, required: true, min: 0 },
       variant: { type: String, default: "" },
+      variantId: { type: Schema.Types.ObjectId },
       quantity: { type: Number, required: true, min: 1 },
     }],
     shippingAddress: {
@@ -23,6 +25,7 @@ const orderSchema = new Schema(
       email: { type: String, required: true },
       phone: { type: String, required: true },
       line1: { type: String, required: true },
+      locality: { type: String, default: "" },
       city: { type: String, required: true },
       state: { type: String, required: true },
       postalCode: { type: String, required: true },
@@ -33,7 +36,7 @@ const orderSchema = new Schema(
     subtotal: { type: Number, required: true, min: 0 },
     shippingFee: { type: Number, default: 0, min: 0 },
     total: { type: Number, required: true, min: 0 },
-    paymentMethod: { type: String, enum: ["COD"], default: "COD" },
+    paymentMethod: { type: String, enum: PAYMENT_METHODS, default: "COD" },
     status: { type: String, enum: ORDER_STATUSES, default: "PENDING", index: true },
     statusHistory: [{
       status: { type: String, enum: ORDER_STATUSES, required: true },

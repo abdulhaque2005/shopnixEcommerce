@@ -7,6 +7,7 @@ import Order from "@/models/Order";
 import type { OrderStatus } from "@/lib/order-status";
 import mongoose from "mongoose";
 import { isReturnWindowOpen } from "@/lib/date-ranges";
+import { getPaymentMethodDisplay } from "@/lib/payment-methods";
 
 export const dynamic = "force-dynamic";
 
@@ -41,8 +42,12 @@ export default async function OrderDetailsPage({ params }: { params: Promise<{ i
           </section>
           <section className="rounded-2xl border border-[#FCE7F3] bg-white p-5 text-sm leading-6">
             <h2 className="font-semibold">Shipping address</h2>
-            <p className="mt-3">{shippingAddress.name}</p><p>{shippingAddress.email}</p><p>{shippingAddress.phone}</p><p>{shippingAddress.line1}</p><p>{shippingAddress.city}, {shippingAddress.state} {shippingAddress.postalCode}</p>
-            <p className="mt-3 text-xs text-[#7C5A67]">Cash on delivery</p>
+            <p className="mt-3">{shippingAddress.name}</p><p>{shippingAddress.email}</p><p>{shippingAddress.phone}</p><p>{shippingAddress.line1}</p>
+            {shippingAddress.locality && <p>{shippingAddress.locality}</p>}
+            <p>{shippingAddress.city}, {shippingAddress.state} {shippingAddress.postalCode}</p>
+            <p className="mt-3 text-xs text-[#7C5A67]">
+              Payment: {getPaymentMethodDisplay(order.paymentMethod)}
+            </p>
           </section>
         </div>
         <section className="mt-5 rounded-2xl border border-[#FCE7F3] bg-white p-5">
