@@ -7,6 +7,9 @@ const cartSchema = new Schema(
       {
         product: { type: Schema.Types.ObjectId, ref: "Product", required: true },
         variant: { type: String, default: "" },
+        variantSku: { type: String, default: "" },
+        selectedColor: { type: String, default: "" },
+        selectedSize: { type: String, default: "" },
         quantity: { type: Number, required: true, min: 1 },
       },
     ],

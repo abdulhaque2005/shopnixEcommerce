@@ -22,7 +22,9 @@ export async function connectToDatabase() {
     if (!uri) {
       throw new Error("Missing MONGODB_URI. Add a MongoDB connection string to your local environment.");
     }
-    if (!/^mongodb(?:\+srv)?:\/\//.test(uri)) {
+    const hasValidPrefix =
+      uri.startsWith("mongodb://") || uri.startsWith("mongodb+srv://");
+    if (!hasValidPrefix) {
       throw new Error(
         "Invalid MongoDB connection string in MONGODB_URI or DATABASE_URL. It must start with mongodb:// or mongodb+srv://.",
       );
