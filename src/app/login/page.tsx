@@ -40,10 +40,7 @@ export default async function LoginPage({
           <AuthForm mode="login" redirectTo={redirectTo} />
           <p className="mt-6 text-center text-sm text-[#7C5A67]">
             {t("New to Shopnix?")}{" "}
-            <Link href="/register" className="font-semibold text-[#BE185D] hover:text-[#3B1726]">{t("Create an account")}</Link>
-          </p>
-          <p className="mt-5 text-center text-xs leading-5 text-[#A68A94]">
-            {t("Account authentication will be connected in the next integration phase.")}
+            <Link href={`/register?redirect=${encodeURIComponent(redirectTo)}`} className="font-semibold text-[#BE185D] hover:text-[#3B1726]">{t("Create an account")}</Link>
           </p>
         </section>
       </div>

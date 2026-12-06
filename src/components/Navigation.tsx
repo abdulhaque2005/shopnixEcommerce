@@ -81,35 +81,68 @@ export default function Navigation() {
             <span className="hidden text-xs font-semibold lg:inline">{t("Bag")}</span>
           </Link>
           {status === "authenticated" && session?.user ? (
-            <Link
-              href="/dashboard"
-              className="hidden shrink-0 rounded-full border border-[#FCE7F3] px-3.5 py-2 text-xs font-semibold text-[#BE185D] transition hover:bg-[#FFF1F6] sm:inline-flex"
-            >
-              My orders
-            </Link>
+            <details className="relative shrink-0">
+              <summary
+                title={t("Profile")}
+                className="flex h-10 w-10 cursor-pointer list-none items-center justify-center rounded-full border border-[#FCE7F3] text-[#BE185D] transition hover:bg-[#FFF1F6] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#EC4899] sm:w-auto sm:gap-2 sm:px-3"
+              >
+                <Icon name="user" size={18} />
+                <span className="sr-only sm:not-sr-only sm:text-xs sm:font-semibold">
+                  {t("Profile")}
+                </span>
+              </summary>
+              <div className="absolute right-0 top-full z-50 mt-2 w-60 rounded-2xl border border-[#FCE7F3] bg-white p-2 shadow-xl shadow-[#3B1726]/10">
+                <div className="border-b border-[#FCE7F3] px-3 py-2.5">
+                  <p className="truncate text-sm font-semibold text-[#3B1726]">
+                    {session.user.name || t("Your profile")}
+                  </p>
+                  {session.user.email && (
+                    <p className="mt-0.5 truncate text-xs text-[#7C5A67]">
+                      {session.user.email}
+                    </p>
+                  )}
+                </div>
+                <Link
+                  href="/dashboard"
+                  onClick={(event) => {
+                    event.currentTarget.closest("details")?.removeAttribute("open");
+                  }}
+                  className="mt-1 flex items-center gap-2 rounded-xl px-3 py-2.5 text-sm font-medium text-[#3B1726] transition hover:bg-[#FFF1F6] hover:text-[#BE185D]"
+                >
+                  <Icon name="user" size={16} />
+                  Profile &amp; order history
+                </Link>
+                {session.user.role === "ADMIN" && (
+                  <Link
+                    href="/admin"
+                    onClick={(event) => {
+                      event.currentTarget.closest("details")?.removeAttribute("open");
+                    }}
+                    className="flex items-center rounded-xl px-3 py-2.5 text-sm font-medium text-[#3B1726] transition hover:bg-[#FFF1F6] hover:text-[#BE185D]"
+                  >
+                    Admin dashboard
+                  </Link>
+                )}
+                <button
+                  type="button"
+                  onClick={() => void signOut({ callbackUrl: "/" })}
+                  className="mt-1 w-full rounded-xl border-t border-[#FCE7F3] px-3 py-2.5 text-left text-sm font-semibold text-[#BE185D] transition hover:bg-[#FFF1F6]"
+                >
+                  Sign out
+                </button>
+              </div>
+            </details>
           ) : (
             <Link
               href="/login"
-              className="hidden shrink-0 rounded-full border border-[#FBCFE8] px-3.5 py-2 text-xs font-semibold text-[#3B1726] transition hover:bg-[#FFF1F6] sm:inline-flex"
+              aria-label={t("Sign in")}
+              className="inline-flex h-10 w-10 shrink-0 items-center justify-center rounded-full border border-[#FBCFE8] text-[#3B1726] transition hover:bg-[#FFF1F6] sm:w-auto sm:gap-2 sm:px-3"
             >
-              {t("Sign in")}
+              <Icon name="user" size={18} />
+              <span className="sr-only sm:not-sr-only sm:text-xs sm:font-semibold">
+                {t("Sign in")}
+              </span>
             </Link>
-          )}
-          {status === "authenticated" && (
-            <>
-              {session.user.role === "ADMIN" && (
-                <Link href="/admin" className="hidden text-xs font-semibold text-[#BE185D] sm:inline-flex">
-                  Admin
-                </Link>
-              )}
-              <button
-                type="button"
-                onClick={() => void signOut({ callbackUrl: "/" })}
-                className="hidden rounded-full px-3 py-2 text-xs font-semibold text-[#7C5A67] hover:bg-[#FFF1F6] sm:inline-flex"
-              >
-                Sign out
-              </button>
-            </>
           )}
         </div>
       </div>

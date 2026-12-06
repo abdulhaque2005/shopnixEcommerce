@@ -62,7 +62,7 @@ export default function WishlistContents() {
   }, [hasHydrated, productIds]);
 
   if (!hasHydrated || loading) {
-    return     <main className="mx-auto min-h-[50vh] max-w-7xl px-5 py-16 sm:px-6" aria-live="polite">{t("Loading saved products…")}</main>;
+    return <main className="mx-auto min-h-[50vh] max-w-7xl px-5 py-16 sm:px-6" aria-live="polite">{t("Loading saved products…")}</main>;
   }
 
   return (

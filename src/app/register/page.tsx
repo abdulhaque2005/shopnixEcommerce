@@ -28,7 +28,7 @@ export default async function RegisterPage({
         <AuthForm mode="register" redirectTo={redirectTo} />
         <p className="mt-6 text-center text-sm text-[#7C5A67]">
           {t("Already have an account?")}{" "}
-          <Link href="/login" className="font-semibold text-[#BE185D] hover:text-[#3B1726]">{t("Sign in")}</Link>
+          <Link href={`/login?redirect=${encodeURIComponent(redirectTo)}`} className="font-semibold text-[#BE185D] hover:text-[#3B1726]">{t("Sign in")}</Link>
         </p>
       </section>
     </main>
