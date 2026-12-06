@@ -75,12 +75,12 @@ export default function WardrobeExperience({
           <div className="flex flex-wrap items-center gap-2">
             <button
               type="button"
+              aria-pressed={activeCategory === "all"}
               onClick={() => handleCategoryChange("all")}
-              className={`rounded-full border px-4 py-1.5 text-xs font-semibold transition ${
-                activeCategory === "all"
+              className={`rounded-full border px-4 py-1.5 text-xs font-semibold transition ${activeCategory === "all"
                   ? "border-[#1C1917] bg-[#1C1917] text-white"
                   : "border-[#E5E2DC] bg-white text-[#57534E] hover:border-[#78716C]"
-              }`}
+                }`}
             >
               All ({products.length})
             </button>
@@ -88,12 +88,12 @@ export default function WardrobeExperience({
               <button
                 key={cat}
                 type="button"
+                aria-pressed={activeCategory === cat}
                 onClick={() => handleCategoryChange(cat)}
-                className={`rounded-full border px-4 py-1.5 text-xs font-semibold capitalize transition ${
-                  activeCategory === cat
+                className={`rounded-full border px-4 py-1.5 text-xs font-semibold capitalize transition ${activeCategory === cat
                     ? "border-[#1C1917] bg-[#1C1917] text-white"
                     : "border-[#E5E2DC] bg-white text-[#57534E] hover:border-[#78716C]"
-                }`}
+                  }`}
               >
                 {cat.replaceAll("-", " ")}
               </button>
@@ -107,11 +107,10 @@ export default function WardrobeExperience({
                 aria-expanded={moreOpen}
                 aria-haspopup="listbox"
                 onClick={() => setMoreOpen((prev) => !prev)}
-                className={`inline-flex h-9 items-center gap-2 rounded-full border px-4 text-xs font-semibold capitalize transition ${
-                  categories.slice(5).includes(activeCategory)
+                className={`inline-flex h-9 items-center gap-2 rounded-full border px-4 text-xs font-semibold capitalize transition ${categories.slice(5).includes(activeCategory)
                     ? "border-[#1C1917] bg-[#1C1917] text-white"
                     : "border-[#E5E2DC] bg-white text-[#1C1917] hover:border-[#78716C]"
-                }`}
+                  }`}
               >
                 <span>
                   {categories.slice(5).includes(activeCategory)
@@ -139,11 +138,10 @@ export default function WardrobeExperience({
                         handleCategoryChange(cat);
                         setMoreOpen(false);
                       }}
-                      className={`flex w-full items-center rounded-xl px-3 py-2 text-left text-xs font-medium capitalize transition ${
-                        activeCategory === cat
+                      className={`flex w-full items-center rounded-xl px-3 py-2 text-left text-xs font-medium capitalize transition ${activeCategory === cat
                           ? "bg-[#F5F4F0] font-semibold text-[#1C1917]"
                           : "text-[#57534E] hover:bg-[#FAF9F6]"
-                      }`}
+                        }`}
                     >
                       {cat.replaceAll("-", " ")}
                     </button>
@@ -161,7 +159,13 @@ export default function WardrobeExperience({
         onSelect={(product) => setSelectedId(product.id)}
       />
 
-      <ProductDetailStudio key={activeProduct.id} product={activeProduct} />
+      <div className="mx-auto mt-5 w-full max-w-5xl">
+        <ProductDetailStudio
+          key={activeProduct.id}
+          product={activeProduct}
+          layout="wardrobe"
+        />
+      </div>
     </div>
   );
 }

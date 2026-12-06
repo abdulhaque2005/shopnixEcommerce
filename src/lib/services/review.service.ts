@@ -11,6 +11,45 @@ export class ReviewServiceError extends Error {
   }
 }
 
+type ReviewEligibility =
+  | "eligible"
+  | "not-delivered"
+  | "already-reviewed"
+  | "unavailable";
+
+async function findActiveProduct(productId: string) {
+  const numericId = Number(productId);
+  return Number.isSafeInteger(numericId)
+    ? Product.findOne({ productId: numericId, isActive: true })
+    : mongoose.isValidObjectId(productId)
+      ? Product.findOne({ _id: productId, isActive: true })
+      : null;
+}
+
+function hasDeliveredOrder(userId: string, productId: mongoose.Types.ObjectId) {
+  return Order.exists({
+    user: userId,
+    status: "DELIVERED",
+    "items.product": productId,
+  });
+}
+
+export async function getReviewEligibility(
+  productId: string,
+  userId: string,
+): Promise<ReviewEligibility> {
+  await connectToDatabase();
+  const product = await findActiveProduct(productId);
+  if (!product) return "unavailable";
+
+  const [existingReview, deliveredOrder] = await Promise.all([
+    Review.exists({ product: product._id, user: userId }),
+    hasDeliveredOrder(userId, product._id),
+  ]);
+  if (existingReview) return "already-reviewed";
+  return deliveredOrder ? "eligible" : "not-delivered";
+}
+
 async function updateProductRating(productId: mongoose.Types.ObjectId) {
   const [stats] = await Review.aggregate([
     { $match: { product: productId } },
@@ -29,16 +68,9 @@ export async function createVerifiedReview(input: {
   comment: string;
 }) {
   await connectToDatabase();
-  const numericId = Number(input.productId);
-  const product = Number.isSafeInteger(numericId)
-    ? await Product.findOne({ productId: numericId, isActive: true })
-    : mongoose.isValidObjectId(input.productId) ? await Product.findOne({ _id: input.productId, isActive: true }) : null;
+  const product = await findActiveProduct(input.productId);
   if (!product) throw new ReviewServiceError("Product not found.", 404);
-  const purchased = await Order.exists({
-    user: input.userId,
-    status: "DELIVERED",
-    "items.product": product._id,
-  });
+  const purchased = await hasDeliveredOrder(input.userId, product._id);
   if (!purchased) throw new ReviewServiceError("Only verified buyers can review this product.", 403);
 
   const review = await Review.create({

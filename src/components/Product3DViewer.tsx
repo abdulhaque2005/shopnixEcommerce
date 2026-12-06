@@ -14,7 +14,6 @@ import { Canvas, useFrame, useThree } from "@react-three/fiber";
 import {
   Center,
   ContactShadows,
-  Environment,
   Html,
   OrbitControls,
   useGLTF,
@@ -172,23 +171,27 @@ export default function Product3DViewer({
   const [presetTrigger, setPresetTrigger] = useState(0);
   const [zoomDelta, setZoomDelta] = useState(0);
   const [zoomTrigger, setZoomTrigger] = useState(0);
+  const [cameraDistance, setCameraDistance] = useState(3.2);
   const [autoRotate, setAutoRotate] = useState(false);
   const [studioTheme, setStudioTheme] = useState<"light" | "dark">("light");
 
   const selectPreset = useCallback((preset: CameraPreset) => {
     setAutoRotate(false);
+    setCameraDistance(3.2);
     setActivePreset(preset);
     setPresetTrigger((n) => n + 1);
   }, []);
 
   const triggerZoom = useCallback((delta: number) => {
-    setZoomDelta(delta);
+    const nextDistance = THREE.MathUtils.clamp(cameraDistance + delta, 1.4, 6);
+    setZoomDelta(nextDistance - cameraDistance);
+    setCameraDistance(nextDistance);
     setZoomTrigger((n) => n + 1);
-  }, []);
+  }, [cameraDistance]);
 
   return (
     <div
-      className="relative flex h-full min-h-[380px] w-full flex-col overflow-hidden rounded-[1.75rem] bg-[#F5F4F0] sm:min-h-[480px] lg:min-h-[540px]"
+      className="relative flex min-h-[320px] w-full flex-1 flex-col overflow-hidden rounded-[1.75rem] bg-[#F5F4F0] sm:min-h-[360px] lg:min-h-[400px]"
       aria-label={`Interactive 3D viewer for ${productTitle}`}
     >
       {/* Top studio hanger cord cue */}
@@ -220,16 +223,18 @@ export default function Product3DViewer({
           <button
             type="button"
             onClick={() => triggerZoom(-0.55)}
+            disabled={cameraDistance <= 1.4}
             aria-label="Zoom in"
-            className="grid h-7 w-7 place-items-center rounded-full text-sm font-semibold text-[#3B1726] transition hover:bg-[#F5F4F0]"
+            className="grid h-7 w-7 place-items-center rounded-full text-sm font-semibold text-[#3B1726] transition hover:bg-[#F5F4F0] disabled:cursor-not-allowed disabled:opacity-40"
           >
             +
           </button>
           <button
             type="button"
             onClick={() => triggerZoom(0.55)}
+            disabled={cameraDistance >= 6}
             aria-label="Zoom out"
-            className="grid h-7 w-7 place-items-center rounded-full text-sm font-semibold text-[#3B1726] transition hover:bg-[#F5F4F0]"
+            className="grid h-7 w-7 place-items-center rounded-full text-sm font-semibold text-[#3B1726] transition hover:bg-[#F5F4F0] disabled:cursor-not-allowed disabled:opacity-40"
           >
             −
           </button>
@@ -256,7 +261,6 @@ export default function Product3DViewer({
               shadow-mapSize={[1024, 1024]}
             />
             <directionalLight position={[-3, 3, -3]} intensity={0.45} />
-            <Environment preset={studioTheme === "light" ? "studio" : "night"} />
 
             <Suspense fallback={<LoaderOverlay />}>
               <GarmentModel url={modelUrl} />
@@ -300,11 +304,11 @@ export default function Product3DViewer({
             key={preset}
             type="button"
             onClick={() => selectPreset(preset)}
-            className={`rounded-full px-3.5 py-1.5 text-xs font-medium capitalize transition ${
-              activePreset === preset && !autoRotate
+            aria-pressed={activePreset === preset && !autoRotate}
+            className={`rounded-full px-3.5 py-1.5 text-xs font-medium capitalize transition ${activePreset === preset && !autoRotate
                 ? "bg-[#1C1917] text-white"
                 : "text-[#57534E] hover:bg-[#F5F4F0] hover:text-[#1C1917]"
-            }`}
+              }`}
           >
             {preset}
           </button>
@@ -314,17 +318,17 @@ export default function Product3DViewer({
           type="button"
           aria-pressed={autoRotate}
           onClick={() => setAutoRotate((prev) => !prev)}
-          className={`rounded-full px-3 py-1.5 text-xs font-medium transition ${
-            autoRotate
+          className={`rounded-full px-3 py-1.5 text-xs font-medium transition ${autoRotate
               ? "bg-[#EC4899] text-white"
               : "text-[#57534E] hover:bg-[#F5F4F0] hover:text-[#1C1917]"
-          }`}
+            }`}
         >
           {autoRotate ? "Spinning" : "360° Spin"}
         </button>
         <button
           type="button"
           onClick={() => selectPreset("reset")}
+          aria-label="Reset 3D view"
           className="rounded-full px-3 py-1.5 text-xs font-medium text-[#57534E] transition hover:bg-[#F5F4F0] hover:text-[#1C1917]"
         >
           Reset

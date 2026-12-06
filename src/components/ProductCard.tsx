@@ -22,7 +22,7 @@ export default function ProductCard({
         href={`/products/${product.id}`}
         className="flex h-full flex-col rounded-3xl focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-[#EC4899]"
       >
-        <div className="relative mx-2 mt-2 aspect-square overflow-hidden rounded-[1.25rem] bg-gradient-to-br from-[#FFF8FB] to-[#FFF1F6]">
+        <div className="relative mx-2 mt-2 aspect-[4/3] overflow-hidden rounded-[1.25rem] bg-gradient-to-br from-[#FFF8FB] to-[#FFF1F6]">
           <Image
             src={product.thumbnail}
             alt={product.title}

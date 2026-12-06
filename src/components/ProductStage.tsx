@@ -10,7 +10,7 @@ const LazyProduct3DViewer = dynamic(
   {
     ssr: false,
     loading: () => (
-      <div className="flex h-full min-h-[380px] w-full items-center justify-center rounded-[1.75rem] bg-[#F5F4F0] sm:min-h-[480px] lg:min-h-[540px]">
+      <div className="flex min-h-[320px] w-full flex-1 items-center justify-center rounded-[1.75rem] bg-[#F5F4F0] sm:min-h-[360px] lg:min-h-[400px]">
         <div className="flex flex-col items-center gap-2 rounded-2xl border border-[#E5E2DC] bg-white px-5 py-3 shadow-xs">
           <span className="h-5 w-5 animate-spin rounded-full border-2 border-[#3B1726]/20 border-t-[#3B1726]" />
           <span className="text-xs font-medium text-[#3B1726]">
@@ -102,6 +102,7 @@ export default function ProductStage({
           <div className="inline-flex rounded-full border border-[#E5E2DC] bg-[#F5F4F0] p-1">
             <button
               type="button"
+              aria-pressed={viewMode === "3d"}
               onClick={() => setViewMode("3d")}
               className={`rounded-full px-3.5 py-1.5 text-xs font-medium transition ${
                 viewMode === "3d"
@@ -113,6 +114,7 @@ export default function ProductStage({
             </button>
             <button
               type="button"
+              aria-pressed={viewMode === "photos"}
               onClick={() => setViewMode("photos")}
               className={`rounded-full px-3.5 py-1.5 text-xs font-medium transition ${
                 viewMode === "photos"
@@ -142,7 +144,7 @@ export default function ProductStage({
             onPointerMove={handlePointerMove}
             onPointerUp={handlePointerUpOrLeave}
             onPointerLeave={handlePointerUpOrLeave}
-            className="group relative aspect-[4/3.8] min-h-[340px] w-full flex-1 cursor-grab overflow-hidden rounded-[1.75rem] border border-[#E7E5E0] bg-[radial-gradient(circle_at_center,#FFFFFF_0%,#F5F4F0_68%,#ECEAE4_100%)] shadow-[0_20px_50px_-24px_rgba(28,25,23,0.14)] active:cursor-grabbing sm:min-h-[410px]"
+            className="group relative min-h-[280px] w-full flex-1 cursor-grab overflow-hidden rounded-[1.75rem] border border-[#E7E5E0] bg-[radial-gradient(circle_at_center,#FFFFFF_0%,#F5F4F0_68%,#ECEAE4_100%)] shadow-[0_20px_50px_-24px_rgba(28,25,23,0.14)] active:cursor-grabbing sm:min-h-[320px] lg:min-h-[360px]"
           >
             {/* Subtle top studio suspension cord */}
             <div

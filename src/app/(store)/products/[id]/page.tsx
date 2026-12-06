@@ -1,5 +1,6 @@
 import Link from "next/link";
 import { notFound } from "next/navigation";
+import { auth } from "@/auth";
 import Icon from "@/components/Icon";
 import ProductCard from "@/components/ProductCard";
 import ProductDetailStudio from "@/components/ProductDetailStudio";
@@ -12,6 +13,7 @@ import {
 import { isWardrobeProduct } from "@/lib/catalog-types";
 import { translate } from "@/lib/i18n";
 import { getRequestLocale } from "@/lib/server-locale";
+import { getReviewEligibility } from "@/lib/services/review.service";
 
 export const dynamic = "force-dynamic";
 
@@ -76,6 +78,24 @@ export default async function ProductDetailPage({
   }
 
   const reviews = product.reviews ?? [];
+  const session = await auth();
+  let reviewEligibility:
+    | "eligible"
+    | "not-delivered"
+    | "already-reviewed"
+    | "unavailable"
+    | null = null;
+  if (session?.user) {
+    try {
+      reviewEligibility = await getReviewEligibility(
+        product.id.toString(),
+        session.user.id,
+      );
+    } catch (error) {
+      console.error(`Could not check review eligibility for product ${product.id}:`, error);
+      reviewEligibility = "unavailable";
+    }
+  }
 
   return (
     <main className="min-h-[70vh] flex-1 bg-[#FAF9F6] px-4 py-8 text-[#1C1917] sm:px-6 sm:py-12">
@@ -83,13 +103,13 @@ export default async function ProductDetailPage({
         <div className="mb-7 flex flex-wrap items-center justify-between gap-3">
           <nav aria-label="Breadcrumb" className="flex flex-wrap items-center gap-2 text-xs text-[#78716C]">
             <Link href="/" className="hover:text-[#1C1917]">{t("Home")}</Link>
-            <span aria-hidden="true">/</span>
+            <span aria-hidden="true" className="text-[#A8A29E]">→</span>
             <Link href="/categories" className="hover:text-[#1C1917]">{t("Categories")}</Link>
-            <span aria-hidden="true">/</span>
+            <span aria-hidden="true" className="text-[#A8A29E]">→</span>
             <Link href={`/categories/${product.category}`} className="capitalize hover:text-[#1C1917]">
               {product.category.replaceAll("-", " ")}
             </Link>
-            <span aria-hidden="true">/</span>
+            <span aria-hidden="true" className="text-[#A8A29E]">→</span>
             <span aria-current="page" className="max-w-[200px] truncate font-medium text-[#1C1917]">{product.title}</span>
           </nav>
 
@@ -135,7 +155,10 @@ export default async function ProductDetailPage({
               {t("Be the first to share a note about this product.")}
             </p>
           )}
-          <ProductReviewForm productId={product.id.toString()} />
+          <ProductReviewForm
+            productId={product.id.toString()}
+            eligibility={reviewEligibility}
+          />
         </section>
 
         {relatedProducts.length > 0 && (

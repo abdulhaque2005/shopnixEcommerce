@@ -66,13 +66,13 @@ function toCatalogProduct(product: {
       : undefined,
     variants: product.variants?.length
       ? product.variants.map((v) => ({
-          sku: v.sku || undefined,
-          color: v.color || undefined,
-          size: v.size || undefined,
-          stock: v.stock,
-          price: v.price ?? undefined,
-          model3dUrl: v.model3dUrl || undefined,
-        }))
+        sku: v.sku || undefined,
+        color: v.color || undefined,
+        size: v.size || undefined,
+        stock: v.stock,
+        price: v.price ?? undefined,
+        model3dUrl: v.model3dUrl || undefined,
+      }))
       : undefined,
     availabilityStatus: product.stock > 0 ? "In Stock" : "Out of Stock",
     returnPolicy: "7-day return window",

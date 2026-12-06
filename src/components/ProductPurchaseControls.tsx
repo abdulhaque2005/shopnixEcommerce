@@ -22,6 +22,7 @@ export default function ProductPurchaseControls({
   const { data: session, status: authStatus } = useSession();
   const authHydrated = authStatus !== "loading";
   const addItem = useCartStore((state) => state.addItem);
+  const setPendingPurchase = useCartStore((state) => state.setPendingPurchase);
   const hasHydrated = useCartStore((state) => state.hasHydrated);
   const isAvailable = product.stock > 0;
 
@@ -41,19 +42,22 @@ export default function ProductPurchaseControls({
   }
 
   function buyNow() {
-    if (!authHydrated) return;
-    addItem(
-      {
-        productId: product.id,
-        title: product.title,
-        brand: product.brand,
-        price: getSalePrice(product),
-        image: product.thumbnail,
-        stock: product.stock,
-      },
+    if (!authHydrated || !hasHydrated || !isAvailable) return;
+    setPendingPurchase({
+      productId: product.id,
+      title: product.title,
+      brand: product.brand,
+      price: getSalePrice(product),
+      image: product.thumbnail,
+      stock: product.stock,
       quantity,
+    });
+    const checkoutUrl = "/checkout?mode=buy-now";
+    router.push(
+      session?.user
+        ? checkoutUrl
+        : `/login?redirect=${encodeURIComponent(checkoutUrl)}`,
     );
-    router.push(session?.user ? "/checkout" : "/login?redirect=/checkout");
   }
 
   return (
@@ -94,7 +98,7 @@ export default function ProductPurchaseControls({
       </button>
       <button
         type="button"
-        disabled={!isAvailable || !authHydrated}
+        disabled={!isAvailable || !authHydrated || !hasHydrated}
         onClick={buyNow}
         className="inline-flex h-12 min-w-36 flex-1 items-center justify-center gap-2 rounded-full bg-gradient-to-r from-[#BE185D] to-[#EC4899] px-6 text-sm font-semibold text-white shadow-md shadow-[#EC4899]/25 transition duration-200 hover:-translate-y-0.5 hover:shadow-lg hover:shadow-[#EC4899]/30 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#BE185D] focus-visible:ring-offset-2 disabled:cursor-not-allowed disabled:opacity-50 disabled:hover:translate-y-0 sm:flex-none"
       >
