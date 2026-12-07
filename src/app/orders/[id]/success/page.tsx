@@ -7,6 +7,8 @@ import { connectToDatabase } from "@/lib/mongodb";
 import Order from "@/models/Order";
 import mongoose from "mongoose";
 import { getPaymentMethodDisplay } from "@/lib/payment-methods";
+import { syncAutomatedOrderStatuses } from "@/lib/services/order.service";
+import OrderAutoStatusRefresher from "@/components/OrderAutoStatusRefresher";
 
 export const dynamic = "force-dynamic";
 
@@ -16,6 +18,7 @@ export default async function OrderSuccessPage({ params }: { params: Promise<{ i
   const { id } = await params;
   if (!mongoose.isValidObjectId(id)) notFound();
   await connectToDatabase();
+  await syncAutomatedOrderStatuses();
   const order = await Order.findOne({ _id: id, user: session.user.id }).lean();
   if (!order) notFound();
   const address = order.shippingAddress;
@@ -26,7 +29,21 @@ export default async function OrderSuccessPage({ params }: { params: Promise<{ i
         <div className="mx-auto grid h-14 w-14 place-items-center rounded-full bg-[#FFF1F6] text-[#EC4899]"><Icon name="check" size={27} /></div>
         <p className="mt-4 text-center text-xs font-semibold uppercase tracking-[0.18em] text-[#EC4899]">Order placed</p>
         <h1 className="mt-2 text-center text-3xl font-semibold text-[#3B1726]">Thank you, {address.name}</h1>
-        <p className="mt-2 text-center text-sm text-[#7C5A67]">Your order is pending confirmation.</p>
+        <p className="mt-2 text-center text-sm text-[#7C5A67]">
+          {order.status === "PENDING"
+            ? "Your order is pending confirmation."
+            : order.status === "CONFIRMED"
+              ? "Your order has been confirmed."
+              : order.status === "DELIVERED"
+                ? "Your order has been completed."
+                : `Order status: ${order.status.replaceAll("_", " ")}`}
+        </p>
+        <div className="flex justify-center">
+          <OrderAutoStatusRefresher
+            status={order.status}
+            createdAtIso={order.createdAt.toISOString()}
+          />
+        </div>
         <div className="mt-6 flex flex-wrap justify-between gap-3 rounded-2xl bg-[#FFF8FB] p-4 text-sm">
           <span className="text-[#7C5A67]">Order number</span><strong className="text-[#BE185D]">{order.orderNumber}</strong>
           <span className="text-[#7C5A67]">Status</span><strong>{order.status}</strong>

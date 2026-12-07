@@ -4,6 +4,7 @@ import Product from "@/models/Product";
 import RevenueEntry from "@/models/RevenueEntry";
 import User from "@/models/User";
 import { getRevenueRanges } from "@/lib/date-ranges";
+import { syncAutomatedOrderStatuses } from "@/lib/services/order.service";
 
 async function revenueBetween(start: Date, end: Date) {
   const [result] = await RevenueEntry.aggregate([
@@ -15,6 +16,7 @@ async function revenueBetween(start: Date, end: Date) {
 
 export async function getAdminStats() {
   await connectToDatabase();
+  await syncAutomatedOrderStatuses();
   const ranges = getRevenueRanges();
   const [
     totalOrders,

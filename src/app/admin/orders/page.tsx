@@ -1,6 +1,7 @@
 import Link from "next/link";
 import Price from "@/components/Price";
 import { connectToDatabase } from "@/lib/mongodb";
+import { syncAutomatedOrderStatuses } from "@/lib/services/order.service";
 import Order from "@/models/Order";
 
 export const dynamic = "force-dynamic";
@@ -14,6 +15,7 @@ export default async function AdminOrdersPage({
 }) {
   const params = await searchParams;
   await connectToDatabase();
+  await syncAutomatedOrderStatuses();
   const status = statuses.includes(params.status || "") ? params.status || "PENDING" : "PENDING";
   const page = Math.max(1, Number(params.page) || 1);
   const limit = 20;

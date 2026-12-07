@@ -2,7 +2,7 @@ import { z } from "zod";
 import { requireUser } from "@/lib/auth-helpers";
 import { connectToDatabase } from "@/lib/mongodb";
 import Order from "@/models/Order";
-import { placeOrder, OrderServiceError } from "@/lib/services/order.service";
+import { placeOrder, OrderServiceError, syncAutomatedOrderStatuses } from "@/lib/services/order.service";
 import { paymentMethodSchema } from "@/lib/validations/checkout";
 
 const checkoutSchema = z.object({
@@ -42,6 +42,7 @@ export async function GET(request: Request) {
   const { user, response } = await requireUser();
   if (response) return response;
   await connectToDatabase();
+  await syncAutomatedOrderStatuses();
   const url = new URL(request.url);
   const page = Math.max(1, Number(url.searchParams.get("page")) || 1);
   const limit = Math.min(50, Math.max(1, Number(url.searchParams.get("limit")) || 20));

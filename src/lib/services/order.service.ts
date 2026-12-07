@@ -339,3 +339,68 @@ export async function changeOrderStatus(input: {
   }
   return updatedOrder;
 }
+
+const AUTO_CONFIRM_MS = 60 * 1000;
+const AUTO_COMPLETE_MS = 10 * 60 * 1000;
+
+export async function syncAutomatedOrderStatuses() {
+  await connectToDatabase();
+  const now = Date.now();
+  const confirmCutoff = new Date(now - AUTO_CONFIRM_MS);
+  const completeCutoff = new Date(now - AUTO_COMPLETE_MS);
+
+  const pendingToConfirm = await Order.find({
+    status: "PENDING",
+    createdAt: { $lte: confirmCutoff },
+  }).select("_id user createdAt");
+
+  for (const order of pendingToConfirm) {
+    const confirmAt = new Date(order.createdAt.getTime() + AUTO_CONFIRM_MS);
+    await Order.updateOne(
+      { _id: order._id, status: "PENDING" },
+      {
+        $set: { status: "CONFIRMED" },
+        $push: {
+          statusHistory: {
+            status: "CONFIRMED",
+            changedBy: order.user,
+            role: "ADMIN",
+            note: "Automatically confirmed after 1 minute.",
+            changedAt: confirmAt,
+          },
+        },
+      },
+    );
+  }
+
+  const readyToComplete = await Order.find({
+    status: { $in: ["CONFIRMED", "SHIPPED"] },
+    createdAt: { $lte: completeCutoff },
+  }).select("_id user total createdAt");
+
+  for (const order of readyToComplete) {
+    const deliveredAt = new Date(order.createdAt.getTime() + AUTO_COMPLETE_MS);
+    const updated = await Order.updateOne(
+      { _id: order._id, status: { $in: ["CONFIRMED", "SHIPPED"] } },
+      {
+        $set: { status: "DELIVERED", deliveredAt },
+        $push: {
+          statusHistory: {
+            status: "DELIVERED",
+            changedBy: order.user,
+            role: "ADMIN",
+            note: "Automatically completed after 10 minutes.",
+            changedAt: deliveredAt,
+          },
+        },
+      },
+    );
+    if (updated.modifiedCount === 1) {
+      await RevenueEntry.updateOne(
+        { order: order._id, type: "SALE" },
+        { $setOnInsert: { amount: order.total } },
+        { upsert: true },
+      );
+    }
+  }
+}

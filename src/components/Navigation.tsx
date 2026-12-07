@@ -5,6 +5,7 @@ import { usePathname } from "next/navigation";
 import Icon from "@/components/Icon";
 import { useLocaleSettings } from "@/components/LocaleProvider";
 import StoreHydration from "@/components/StoreHydration";
+import BagAddedModal from "@/components/BagAddedModal";
 import { translate } from "@/lib/i18n";
 import { useCartStore } from "@/lib/stores/cart.store";
 import BrandLogo from "@/components/BrandLogo";
@@ -30,7 +31,8 @@ export default function Navigation() {
   const { data: session, status } = useSession();
 
   return (
-    <nav className="sticky top-0 z-50 border-b border-[#FCE7F3]/90 bg-[#FFFFFF]/95 backdrop-blur-md">
+    <>
+      <nav className="sticky top-0 z-50 border-b border-[#FCE7F3]/90 bg-[#FFFFFF]/95 backdrop-blur-md">
       <StoreHydration />
       <div className="mx-auto flex max-w-7xl items-center justify-between gap-2 px-3 py-3 sm:gap-5 sm:px-6">
         <BrandLogo className="transition-opacity hover:opacity-80" />
@@ -147,5 +149,7 @@ export default function Navigation() {
         </div>
       </div>
     </nav>
+    <BagAddedModal />
+    </>
   );
 }

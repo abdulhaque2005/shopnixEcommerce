@@ -8,6 +8,8 @@ import type { OrderStatus } from "@/lib/order-status";
 import mongoose from "mongoose";
 import { isReturnWindowOpen } from "@/lib/date-ranges";
 import { getPaymentMethodDisplay } from "@/lib/payment-methods";
+import { syncAutomatedOrderStatuses } from "@/lib/services/order.service";
+import OrderAutoStatusRefresher from "@/components/OrderAutoStatusRefresher";
 
 export const dynamic = "force-dynamic";
 
@@ -17,6 +19,7 @@ export default async function OrderDetailsPage({ params }: { params: Promise<{ i
   const { id } = await params;
   if (!mongoose.isValidObjectId(id)) notFound();
   await connectToDatabase();
+  await syncAutomatedOrderStatuses();
   const order = await Order.findOne({ _id: id, user: session.user.id }).lean();
   if (!order) notFound();
   const withinReturnWindow = isReturnWindowOpen(order.deliveredAt);
@@ -27,7 +30,14 @@ export default async function OrderDetailsPage({ params }: { params: Promise<{ i
       <div className="mx-auto max-w-4xl">
         <Link href="/dashboard" className="text-sm font-semibold text-[#BE185D]">← My orders</Link>
         <div className="mt-5 flex flex-wrap items-end justify-between gap-4">
-          <div><p className="text-xs font-semibold uppercase tracking-[0.16em] text-[#EC4899]">Order details</p><h1 className="mt-1 text-3xl font-semibold">{order.orderNumber}</h1></div>
+          <div>
+            <p className="text-xs font-semibold uppercase tracking-[0.16em] text-[#EC4899]">Order details</p>
+            <h1 className="mt-1 text-3xl font-semibold">{order.orderNumber}</h1>
+            <OrderAutoStatusRefresher
+              status={order.status}
+              createdAtIso={order.createdAt.toISOString()}
+            />
+          </div>
           <span className="rounded-full bg-[#FFF1F6] px-3 py-1.5 text-xs font-semibold text-[#BE185D]">{order.status.replaceAll("_", " ")}</span>
         </div>
         <section className="mt-6 rounded-2xl border border-[#FCE7F3] bg-white p-5">
