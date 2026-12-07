@@ -31,12 +31,25 @@ export default async function Home() {
     loadError = true;
   }
 
+  const HERO_PRIORITY = [
+    "mens-shirts",
+    "womens-dresses",
+    "mens-watches",
+    "tops",
+    "mens-shoes",
+    "sunglasses",
+    "womens-bags",
+  ];
   const seenCategories = new Set<string>();
-  const featuredProducts = products
-    .filter(
-      (product) =>
-        typeof product.brand !== "string" || !product.brand.toLowerCase().includes("amazon"),
-    )
+  const eligible = products.filter(
+    (product) =>
+      typeof product.brand !== "string" || !product.brand.toLowerCase().includes("amazon"),
+  );
+  const prioritized = [
+    ...eligible.filter((p) => HERO_PRIORITY.includes(p.category)),
+    ...eligible.filter((p) => !HERO_PRIORITY.includes(p.category)),
+  ];
+  const featuredProducts = prioritized
     .filter((product) => {
       if (seenCategories.has(product.category)) return false;
       seenCategories.add(product.category);

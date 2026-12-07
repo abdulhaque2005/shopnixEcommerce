@@ -2,7 +2,7 @@
 
 import Image from "next/image";
 import Link from "next/link";
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import Icon from "@/components/Icon";
 import Price from "@/components/Price";
 import { getSalePrice, type CatalogProduct } from "@/lib/catalog-types";
@@ -16,7 +16,16 @@ export default function HomeFeaturedCarousel({
   locale: Locale;
 }) {
   const [activeIndex, setActiveIndex] = useState(0);
+  const [paused, setPaused] = useState(false);
   const t = (text: string) => translate(locale, text);
+
+  useEffect(() => {
+    if (paused || products.length <= 1) return;
+    const timer = setInterval(() => {
+      setActiveIndex((prev) => (prev + 1) % products.length);
+    }, 4500);
+    return () => clearInterval(timer);
+  }, [paused, products.length]);
 
   if (products.length === 0) return null;
 
@@ -30,9 +39,11 @@ export default function HomeFeaturedCarousel({
     <section
       aria-label={t("Featured products")}
       aria-roledescription="carousel"
+      onMouseEnter={() => setPaused(true)}
+      onMouseLeave={() => setPaused(false)}
       className="relative mx-auto w-full max-w-[500px]"
     >
-      <div className="group relative aspect-[4/4.2] overflow-hidden rounded-[1.6rem] bg-[#FFF1F6] shadow-lg shadow-[#3B1726]/10">
+      <div className="group relative aspect-[4/4.1] overflow-hidden rounded-[1.75rem] bg-[radial-gradient(circle_at_center,#FFFFFF_0%,#FFF1F6_70%,#FCE7F3_100%)] shadow-lg shadow-[#3B1726]/10 transition-transform duration-500 hover:-translate-y-1">
         <div key={product.id} className="hero-product-enter absolute inset-0">
           <Image
             src={product.thumbnail}
@@ -40,7 +51,7 @@ export default function HomeFeaturedCarousel({
             fill
             loading="eager"
             sizes="(max-width: 768px) 100vw, 45vw"
-            className="object-cover transition-transform duration-700 ease-out group-hover:scale-105 motion-reduce:transition-none"
+            className="object-contain p-6 pb-20 transition-transform duration-700 ease-out group-hover:scale-105 motion-reduce:transition-none"
           />
         </div>
         <div className="absolute inset-0 bg-gradient-to-t from-[#35121F]/85 via-[#4A1D30]/10 to-transparent" />
@@ -101,11 +112,11 @@ export default function HomeFeaturedCarousel({
       </div>
 
       {products.length > 1 && (
-        <div className="mt-3 flex items-center justify-between gap-3">
+        <div className="mt-3 flex items-center justify-between gap-2">
           <div
             role="group"
             aria-label={t("Choose a featured product")}
-            className="flex items-center gap-1.5"
+            className="flex items-center gap-2 overflow-x-auto py-0.5 [scrollbar-width:none] [&::-webkit-scrollbar]:hidden"
           >
             {products.map((item, index) => (
               <button
@@ -114,12 +125,20 @@ export default function HomeFeaturedCarousel({
                 aria-label={`${t("Show featured product")} ${index + 1}: ${item.title}`}
                 aria-pressed={index === activeIndex}
                 onClick={() => showProduct(index)}
-                className={`h-2.5 rounded-full transition-all duration-300 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#EC4899] focus-visible:ring-offset-2 motion-reduce:transition-none ${
+                className={`relative h-11 w-11 shrink-0 overflow-hidden rounded-xl border bg-white transition-all duration-300 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#EC4899] motion-reduce:transition-none ${
                   index === activeIndex
-                    ? "w-7 bg-[#BE185D]"
-                    : "w-2.5 bg-[#E8C8D4] hover:bg-[#EC4899]"
+                    ? "scale-105 border-[#BE185D] ring-2 ring-[#EC4899]/30"
+                    : "border-[#FBCFE8] opacity-70 hover:opacity-100"
                 }`}
-              />
+              >
+                <Image
+                  src={item.thumbnail}
+                  alt={item.title}
+                  fill
+                  sizes="44px"
+                  className="object-contain p-1"
+                />
+              </button>
             ))}
           </div>
           <div className="flex items-center gap-2">
