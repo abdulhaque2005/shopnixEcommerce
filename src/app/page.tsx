@@ -60,27 +60,32 @@ export default async function Home() {
             <p className="mt-6 max-w-md text-base leading-7 text-[#7C5A67] sm:text-lg">
               {t("Discover fashion, home, beauty, tech, and everyday essentials—all in one easy-to-shop place.")}
             </p>
-            <div className="mt-8 flex flex-wrap gap-3">
+            <div className="mt-8 flex flex-wrap items-center gap-2.5">
               <Link
                 href="/products"
-                className="group inline-flex min-h-12 items-center gap-2 rounded-full bg-gradient-to-r from-[#BE185D] to-[#EC4899] px-6 py-3.5 text-sm font-semibold text-white shadow-lg shadow-[#EC4899]/25 transition duration-200 hover:-translate-y-0.5 hover:shadow-xl hover:shadow-[#EC4899]/30 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#BE185D] focus-visible:ring-offset-2"
+                className="group inline-flex min-h-11 items-center gap-2 whitespace-nowrap rounded-full bg-gradient-to-r from-[#BE185D] to-[#EC4899] px-5 py-3 text-sm font-semibold text-white shadow-lg shadow-[#EC4899]/25 transition duration-200 hover:-translate-y-0.5 hover:shadow-xl hover:shadow-[#EC4899]/30 active:scale-[0.98] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#BE185D] focus-visible:ring-offset-2"
               >
-                {t("Shop all products")} <Icon name="arrow-right" size={17} className="transition-transform group-hover:translate-x-1" />
+                {t("Shop all products")}
               </Link>
               <Link
                 href="/wardrobe"
-                className="inline-flex min-h-12 items-center gap-2 rounded-full border border-[#3B1726]/20 bg-[#1C1917] px-6 py-3.5 text-sm font-semibold text-white shadow-sm transition duration-200 hover:-translate-y-0.5 hover:bg-[#3B1726] hover:shadow-md focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#1C1917] focus-visible:ring-offset-2"
+                className="inline-flex min-h-11 items-center gap-2 whitespace-nowrap rounded-full border border-[#3B1726]/20 bg-[#1C1917] px-5 py-3 text-sm font-semibold text-white shadow-sm transition duration-200 hover:-translate-y-0.5 hover:bg-[#3B1726] hover:shadow-md active:scale-[0.98] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#1C1917] focus-visible:ring-offset-2"
               >
+                <span className="h-2 w-2 animate-pulse rounded-full bg-[#EC4899]" />
                 Interactive Wardrobe
               </Link>
               <Link
                 href="/categories"
-                className="inline-flex min-h-12 items-center rounded-full border border-[#FBCFE8] bg-white px-6 py-3.5 text-sm font-semibold text-[#3B1726] shadow-sm transition duration-200 hover:-translate-y-0.5 hover:border-[#EC4899] hover:bg-[#FFF8FB] hover:shadow-md focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#EC4899] focus-visible:ring-offset-2"
+                className="inline-flex min-h-11 items-center whitespace-nowrap rounded-full border border-[#FBCFE8] bg-white px-5 py-3 text-sm font-semibold text-[#3B1726] shadow-sm transition duration-200 hover:-translate-y-0.5 hover:border-[#EC4899] hover:bg-[#FFF8FB] hover:shadow-md active:scale-[0.98] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#EC4899] focus-visible:ring-offset-2"
               >
                 {t("Browse categories")}
               </Link>
             </div>
-            <div className="mt-8 flex flex-wrap gap-x-6 gap-y-2 text-xs font-medium text-[#7C5A67]">
+            <div className="mt-7 flex flex-wrap gap-x-6 gap-y-2 text-xs font-medium text-[#7C5A67]">
+              <span className="inline-flex items-center gap-2">
+                <Icon name="check" size={15} className="text-[#EC4899]" />
+                {t("Something for everyone")}
+              </span>
               <span className="inline-flex items-center gap-2">
                 <Icon name="check" size={15} className="text-[#EC4899]" />
                 {t("Products for every day")}
@@ -104,9 +109,6 @@ export default async function Home() {
                 </p>
               </div>
             )}
-            <div className="absolute -left-3 top-6 rounded-full border border-[#FBCFE8]/60 bg-[#FFFFFF] px-4 py-2 text-xs font-semibold text-[#BE185D] shadow-md sm:-left-5 sm:top-10">
-              {t("Something for everyone")}
-            </div>
           </div>
         </div>
       </section>
