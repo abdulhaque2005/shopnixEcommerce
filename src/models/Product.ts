@@ -46,6 +46,11 @@ const productSchema = new Schema(
   { timestamps: true },
 );
 
+productSchema.index({ isActive: 1, category: 1 });
+productSchema.index({ isActive: 1, rating: -1 });
+productSchema.index({ isActive: 1, price: 1 });
+productSchema.index({ isActive: 1, productId: -1 });
+
 export type ProductDocument = InferSchemaType<typeof productSchema>;
 export default (mongoose.models.Product as mongoose.Model<ProductDocument>) ||
   mongoose.model<ProductDocument>("Product", productSchema);

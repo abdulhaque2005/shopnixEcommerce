@@ -1,7 +1,7 @@
 import Link from "next/link";
 import Icon from "@/components/Icon";
 import ProductCard from "@/components/ProductCard";
-import { getProductCategories, getProducts, getSalePrice } from "@/lib/catalog";
+import { getProductCategories, getProducts, getProductFacets } from "@/lib/catalog";
 import { getUsdToInrRate } from "@/lib/exchange-rate";
 import { translate } from "@/lib/i18n";
 import { getRequestLocale } from "@/lib/server-locale";
@@ -54,7 +54,7 @@ function pageHref(params: CatalogFilters, page: number) {
 async function loadCatalog(params: CatalogFilters, page: number) {
   try {
     const usdToInrRate = await getUsdToInrRate();
-    const [result, categories, facetProducts] = await Promise.all([
+    const [result, categories, facets] = await Promise.all([
       getProducts({
         query: params.q,
         category: params.category,
@@ -67,17 +67,17 @@ async function loadCatalog(params: CatalogFilters, page: number) {
         pageSize: 12,
       }),
       getProductCategories(),
-      getProducts({
+      getProductFacets({
         query: params.q,
         category: params.category,
-        pageSize: 0,
+        usdToInrRate,
       }),
     ]);
     return {
       ok: true as const,
       result,
       categories,
-      facetProducts: facetProducts.products,
+      facets,
       usdToInrRate,
     };
   } catch (error) {
@@ -134,22 +134,15 @@ export default async function ProductsPage({
     );
   }
 
-  const { result, categories, facetProducts, usdToInrRate } = data;
-  const brands = [
-    ...new Set(
-      facetProducts
-        .map((product) => (typeof product.brand === "string" ? product.brand.trim() : ""))
-        .filter(Boolean),
-    ),
-  ]
-    .sort((first, second) => first.localeCompare(second));
+  const { result, categories, facets } = data;
+  const brands = facets.brands;
+  const priceBounds = facets.priceBounds;
   const priceRanges = PRICE_RANGES.filter(
     (range) =>
       range.value === selectedPriceRange ||
-      facetProducts.some((product) => {
-        const price = getSalePrice(product) * usdToInrRate;
-        return price >= range.min && price <= range.max;
-      }),
+      (priceBounds !== null &&
+        range.min <= priceBounds.max &&
+        range.max >= priceBounds.min),
   );
   return (
       <main className="min-h-[70vh] flex-1 bg-[#FFF8FB] text-[#3B1726]">

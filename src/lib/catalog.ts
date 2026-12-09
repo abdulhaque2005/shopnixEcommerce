@@ -100,56 +100,118 @@ export async function getProducts({
   }
   if (brand) dbQuery.brand = new RegExp(brand.replace(/[.*+?^${}()|[\]\\]/g, "\\$&"), "i");
 
-  const documents = await Product.find(dbQuery).lean();
-  const reviewStats = await Review.aggregate([
-    { $match: { product: { $in: documents.map((product) => product._id) } } },
-    { $group: { _id: "$product", average: { $avg: "$rating" }, count: { $sum: 1 } } },
-  ]) as Array<{ _id: mongoose.Types.ObjectId; average: number; count: number }>;
-  const statsByProduct = new Map(
-    reviewStats.map((stat) => [stat._id.toString(), stat]),
-  );
-  let products = documents.map((product) => {
-    const catalogProduct = toCatalogProduct({
-      ...product,
-      rating: 0,
-      numReviews: 0,
-    });
-    const stats = statsByProduct.get(product._id.toString());
-    if (stats) {
-      catalogProduct.rating = stats.average;
-      catalogProduct.numReviews = stats.count;
-    }
-    return catalogProduct;
-  });
-  const rate = usdToInrRate ?? 1;
-  const low = minPrice ? Number(minPrice) : undefined;
-  const high = maxPrice ? Number(maxPrice) : undefined;
-  if (low !== undefined && Number.isFinite(low)) {
-    products = products.filter((product) => product.price * (1 - product.discountPercentage / 100) * rate >= low);
-  }
-  if (high !== undefined && Number.isFinite(high)) {
-    products = products.filter((product) => product.price * (1 - product.discountPercentage / 100) * rate <= high);
+  const rate = usdToInrRate && usdToInrRate > 0 ? usdToInrRate : 1;
+  const lowInr = minPrice ? Number(minPrice) : undefined;
+  const highInr = maxPrice ? Number(maxPrice) : undefined;
+  const low = lowInr !== undefined && Number.isFinite(lowInr) ? lowInr / rate : undefined;
+  const high = highInr !== undefined && Number.isFinite(highInr) ? highInr / rate : undefined;
+
+  const effectivePrice = {
+    $multiply: ["$price", { $subtract: [1, { $divide: ["$discountPercentage", 100] }] }],
+  };
+  const priceConditions: Record<string, unknown>[] = [];
+  if (low !== undefined) priceConditions.push({ $gte: [effectivePrice, low] });
+  if (high !== undefined) priceConditions.push({ $lte: [effectivePrice, high] });
+
+  const baseMatch: Record<string, unknown>[] = [{ $match: dbQuery }];
+  if (priceConditions.length > 0) {
+    baseMatch.push({ $match: { $expr: { $and: priceConditions } } });
   }
 
-  switch (sort) {
-    case "price-asc": products.sort((a, b) => a.price - b.price); break;
-    case "price-desc": products.sort((a, b) => b.price - a.price); break;
-    case "newest": products.sort((a, b) => b.id - a.id); break;
-    case "rating":
-    case "featured":
-    default: products.sort((a, b) => b.rating - a.rating); break;
-  }
+  const sortStage: Record<string, 1 | -1> =
+    sort === "price-asc"
+      ? { price: 1 }
+      : sort === "price-desc"
+        ? { price: -1 }
+        : sort === "newest"
+          ? { productId: -1 }
+          : { rating: -1, numReviews: -1 };
 
-  const total = products.length;
+  const countResult = (await Product.aggregate([
+    ...baseMatch,
+    { $count: "total" },
+  ] as unknown as mongoose.PipelineStage[])) as Array<{ total: number }>;
+  const total = countResult[0]?.total ?? 0;
+
   const safePageSize = pageSize === 0 ? Math.max(total, 1) : Math.max(1, pageSize);
   const totalPages = Math.max(1, Math.ceil(total / safePageSize));
   const safePage = Math.min(Math.max(1, page), totalPages);
   const start = (safePage - 1) * safePageSize;
+  const pageStages =
+    pageSize === 0 ? [] : [{ $skip: start }, { $limit: safePageSize }];
+
+  const documents = await Product.aggregate([
+    ...baseMatch,
+    { $sort: sortStage },
+    ...pageStages,
+  ] as unknown as mongoose.PipelineStage[]);
+
   return {
-    products: products.slice(start, start + safePageSize),
+    products: documents.map((product) => toCatalogProduct(product)),
     total,
     page: safePage,
     totalPages,
+  };
+}
+
+export async function getProductFacets({
+  query = "",
+  category = "",
+  usdToInrRate,
+}: {
+  query?: string;
+  category?: string;
+  usdToInrRate?: number;
+} = {}) {
+  await connectToDatabase();
+  const dbQuery: Record<string, unknown> = { isActive: true };
+  if (category) dbQuery.category = category.toLowerCase();
+  if (query.trim()) {
+    const expression = new RegExp(
+      query.trim().replace(/[.*+?^${}()|[\]\\]/g, "\\$&"),
+      "i",
+    );
+    dbQuery.$or = [
+      { title: expression },
+      { description: expression },
+      { brand: expression },
+    ];
+  }
+
+  const rate = usdToInrRate && usdToInrRate > 0 ? usdToInrRate : 1;
+
+  const [brands, priceRows] = await Promise.all([
+    Product.distinct("brand", dbQuery),
+    Product.aggregate([
+      { $match: dbQuery },
+      {
+        $addFields: {
+          effectivePrice: {
+            $multiply: [
+              "$price",
+              { $subtract: [1, { $divide: ["$discountPercentage", 100] }] },
+            ],
+          },
+        },
+      },
+      {
+        $group: {
+          _id: null,
+          min: { $min: "$effectivePrice" },
+          max: { $max: "$effectivePrice" },
+        },
+      },
+    ]) as Promise<Array<{ min: number; max: number }>>,
+  ]);
+
+  const priceRow = priceRows[0];
+  return {
+    brands: brands
+      .filter((brand): brand is string => typeof brand === "string" && brand.trim().length > 0)
+      .sort((first, second) => first.localeCompare(second)),
+    priceBounds: priceRow
+      ? { min: (priceRow.min ?? 0) * rate, max: (priceRow.max ?? 0) * rate }
+      : null,
   };
 }
 

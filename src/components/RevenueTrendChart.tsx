@@ -38,7 +38,7 @@ export default function RevenueTrendChart({
 }) {
   const { locale, usdToInrRate } = useLocaleSettings();
   const mounted = useSyncExternalStore(
-    () => () => {},
+    () => () => { },
     () => true,
     () => false,
   );
