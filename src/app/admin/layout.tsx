@@ -27,14 +27,25 @@ export default async function AdminLayout({ children }: LayoutProps<"/admin">) {
             ["Dashboard", "/admin"],
             ["Orders", "/admin/orders"],
             ["Products", "/admin/products"],
+            ["Users", "/admin/users"],
           ].map(([label, href]) => (
             <Link key={href} href={href} className="block rounded-xl px-3 py-2.5 text-sm font-medium text-[#7C5A67] transition hover:bg-[#FFF1F6] hover:text-[#BE185D]">{label}</Link>
           ))}
         </nav>
       </aside>
       <div className="min-w-0 flex-1">
-        <div className="border-b border-[#FCE7F3] bg-white px-5 py-4 sm:px-8">
+        <div className="flex flex-wrap items-center justify-between gap-3 border-b border-[#FCE7F3] bg-white px-5 py-4 sm:px-8">
           <p className="text-sm font-semibold text-[#3B1726]">Administration</p>
+          <nav className="flex flex-wrap gap-2 md:hidden">
+            {[
+              ["Dashboard", "/admin"],
+              ["Orders", "/admin/orders"],
+              ["Products", "/admin/products"],
+              ["Users", "/admin/users"],
+            ].map(([label, href]) => (
+              <Link key={href} href={href} className="rounded-full border border-[#FCE7F3] bg-[#FFF8FB] px-3 py-1 text-xs font-semibold text-[#BE185D]">{label}</Link>
+            ))}
+          </nav>
         </div>
         {children}
       </div>

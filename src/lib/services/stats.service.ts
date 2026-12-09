@@ -1,4 +1,5 @@
 import { connectToDatabase } from "@/lib/mongodb";
+import Cart from "@/models/Cart";
 import Order from "@/models/Order";
 import Product from "@/models/Product";
 import RevenueEntry from "@/models/RevenueEntry";
@@ -27,12 +28,17 @@ export async function getAdminStats() {
     returnRequests,
     totalProducts,
     totalCustomers,
+    totalUsers,
+    activeCarts,
     lowStockProducts,
     recentOrders,
     todayRevenue,
     yesterdayRevenue,
     thisWeekRevenue,
     lastWeekRevenue,
+    allTimeRevenueAgg,
+    topProductsAgg,
+    recentUsers,
   ] = await Promise.all([
     Order.countDocuments(),
     Order.countDocuments({ status: "PENDING" }),
@@ -42,16 +48,80 @@ export async function getAdminStats() {
     Order.countDocuments({ status: "RETURN_REQUESTED" }),
     Product.countDocuments({ isActive: true }),
     User.countDocuments({ role: "USER" }),
-    Product.find({ isActive: true, stock: { $lte: 5 } }).select("title stock").sort({ stock: 1 }).limit(10).lean(),
-    Order.find().sort({ createdAt: -1 }).limit(10).populate("user", "name email").lean(),
+    User.countDocuments(),
+    Cart.countDocuments({ "items.0": { $exists: true } }),
+    Product.find({ isActive: true, stock: { $lte: 5 } })
+      .select("title stock")
+      .sort({ stock: 1 })
+      .limit(10)
+      .lean(),
+    Order.find()
+      .sort({ createdAt: -1 })
+      .limit(10)
+      .populate("user", "name email")
+      .lean(),
     revenueBetween(ranges.today.start, ranges.today.end),
     revenueBetween(ranges.yesterday.start, ranges.yesterday.end),
     revenueBetween(ranges.thisWeek.start, ranges.thisWeek.end),
     revenueBetween(ranges.lastWeek.start, ranges.lastWeek.end),
+    RevenueEntry.aggregate([
+      { $group: { _id: null, total: { $sum: "$amount" } } },
+    ]),
+    Order.aggregate([
+      { $match: { status: { $nin: ["CANCELLED", "REJECTED"] } } },
+      { $unwind: "$items" },
+      {
+        $group: {
+          _id: "$items.productId",
+          name: { $first: "$items.name" },
+          unitsSold: { $sum: "$items.quantity" },
+          revenue: {
+            $sum: { $multiply: ["$items.price", "$items.quantity"] },
+          },
+        },
+      },
+      { $sort: { unitsSold: -1 } },
+      { $limit: 5 },
+    ]),
+    User.find()
+      .select("name email role createdAt")
+      .sort({ createdAt: -1 })
+      .limit(6)
+      .lean(),
   ]);
+
+  const totalRevenue = allTimeRevenueAgg[0]?.total ?? 0;
+  const averageOrderValue =
+    deliveredOrders > 0 ? totalRevenue / deliveredOrders : 0;
+
   return {
-    orders: { total: totalOrders, pending: pendingOrders, inProgress: inProgressOrders, delivered: deliveredOrders, cancelled: cancelledOrders, returnRequests },
-    revenue: { today: todayRevenue, yesterday: yesterdayRevenue, thisWeek: thisWeekRevenue, lastWeek: lastWeekRevenue },
+    orders: {
+      total: totalOrders,
+      pending: pendingOrders,
+      inProgress: inProgressOrders,
+      delivered: deliveredOrders,
+      cancelled: cancelledOrders,
+      returnRequests,
+    },
+    revenue: {
+      today: todayRevenue,
+      yesterday: yesterdayRevenue,
+      thisWeek: thisWeekRevenue,
+      lastWeek: lastWeekRevenue,
+    },
+    analytics: {
+      totalRevenue,
+      averageOrderValue,
+      totalUsers,
+      activeCarts,
+    },
+    topProducts: topProductsAgg as Array<{
+      _id: number;
+      name: string;
+      unitsSold: number;
+      revenue: number;
+    }>,
+    recentUsers,
     totalProducts,
     totalCustomers,
     lowStockProducts,
