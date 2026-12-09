@@ -1,5 +1,6 @@
 import Link from "next/link";
 import Price from "@/components/Price";
+import RevenueTrendChart from "@/components/RevenueTrendChart";
 import { getAdminStats } from "@/lib/services/stats.service";
 
 export const dynamic = "force-dynamic";
@@ -87,6 +88,11 @@ export default async function AdminDashboardPage() {
             <p className="mt-2 text-3xl font-semibold text-[#3B1726]">{value}</p>
           </article>
         ))}
+      </section>
+
+      {/* Revenue Trend Chart */}
+      <section className="mt-7">
+        <RevenueTrendChart data={stats.revenueTrend} />
       </section>
 
       {/* Revenue Ledger + All-Time Analytics */}

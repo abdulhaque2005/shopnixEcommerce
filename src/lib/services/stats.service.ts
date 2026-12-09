@@ -15,6 +15,55 @@ async function revenueBetween(start: Date, end: Date) {
   return result?.total ?? 0;
 }
 
+const TREND_MONTHS = [
+  "Jan", "Feb", "Mar", "Apr", "May", "Jun",
+  "Jul", "Aug", "Sep", "Oct", "Nov", "Dec",
+];
+
+function formatTrendLabel(date: Date) {
+  const day = String(date.getUTCDate()).padStart(2, "0");
+  const month = TREND_MONTHS[date.getUTCMonth()];
+  return `${day} ${month}`;
+}
+
+async function revenueTrendSeries(days = 14) {
+  const now = new Date();
+  const start = new Date(
+    Date.UTC(now.getUTCFullYear(), now.getUTCMonth(), now.getUTCDate()),
+  );
+  start.setUTCDate(start.getUTCDate() - (days - 1));
+
+  const rows = (await RevenueEntry.aggregate([
+    { $match: { createdAt: { $gte: start, $lte: now } } },
+    {
+      $group: {
+        _id: {
+          $dateToString: {
+            format: "%Y-%m-%d",
+            date: "$createdAt",
+            timezone: "UTC",
+          },
+        },
+        total: { $sum: "$amount" },
+      },
+    },
+    { $sort: { _id: 1 } },
+  ])) as Array<{ _id: string; total: number }>;
+
+  const byDate = new Map(rows.map((row) => [row._id, row.total]));
+
+  return Array.from({ length: days }, (_, index) => {
+    const day = new Date(start);
+    day.setUTCDate(start.getUTCDate() + index);
+    const key = day.toISOString().slice(0, 10);
+    return {
+      date: key,
+      label: formatTrendLabel(day),
+      revenue: Math.round((byDate.get(key) ?? 0) * 100) / 100,
+    };
+  });
+}
+
 export async function getAdminStats() {
   await connectToDatabase();
   await syncAutomatedOrderStatuses();
@@ -39,6 +88,7 @@ export async function getAdminStats() {
     allTimeRevenueAgg,
     topProductsAgg,
     recentUsers,
+    revenueTrend,
   ] = await Promise.all([
     Order.countDocuments(),
     Order.countDocuments({ status: "PENDING" }),
@@ -88,6 +138,7 @@ export async function getAdminStats() {
       .sort({ createdAt: -1 })
       .limit(6)
       .lean(),
+    revenueTrendSeries(14),
   ]);
 
   const totalRevenue = allTimeRevenueAgg[0]?.total ?? 0;
@@ -126,5 +177,6 @@ export async function getAdminStats() {
     totalCustomers,
     lowStockProducts,
     recentOrders,
+    revenueTrend,
   };
 }
